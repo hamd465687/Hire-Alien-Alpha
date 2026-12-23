@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage — Hire Alien</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand brand-wordmark"><span class="seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head-1" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye-1" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow-1" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye-1)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye-1)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>Hire Alien</div>
+    <a class="side-link" href="dashboard.html">Dashboard</a>
+      <a class="side-link" href="deploy-agent.html">Channels</a>
+      <a class="side-link" href="billing.html">Billing</a>
+      <a class="side-link" href="settings.html">Settings</a>
+
+      <div class="side-gap"></div>
+      <a class="side-link side-quiet" href="wizard.html">+ New AI employee</a>
+      <a class="side-link side-quiet" href="support.html">Support</a>
+      <a class="side-link side-quiet" href="#" onclick="logout(); return false;">Log out</a>
+
+
+  </aside>
+
+  <main class="main">
+    <div class="page-head">
+      <h1 id="page-title">Manage</h1>
+      <div style="display:flex; gap:10px;">
+        <a href="#" class="btn btn-secondary" id="analytics-link">Analytics</a>
+        <a href="#" class="btn btn-secondary" id="deploy-link">Get App</a>
+        <button class="btn btn-secondary" id="toggle-status-btn"></button>
+      </div>
+    </div>
+
+    <div class="wizard-panel">
+      <h2>Identity</h2>
+      <div class="field">
+        <label for="f-name">Name</label>
+        <input type="text" id="f-name">
+      </div>
+      <div class="field">
+        <label for="f-tone">Tone</label>
+        <select id="f-tone">
+          <option value="friendly">Friendly</option>
+          <option value="formal">Formal</option>
+          <option value="concise">Concise</option>
+        </select>
+      </div>
+      <!-- Changing it later was promised in the creation wizard's own
+           hint, so it has to actually be here. -->
+      <div class="field">
+        <label for="f-voice">Voice on the phone</label>
+        <select id="f-voice">
+          <option value="female">Female voice</option>
+          <option value="male">Male voice</option>
+        </select>
+        <p class="hint">Applies to the next call it takes.</p>
+      </div>
+      <div class="field">
+        <label for="f-prompt">Anything specific it should know or do?</label>
+        <textarea id="f-prompt"></textarea>
+      </div>
+      <p class="hint" style="margin-bottom:20px;">Documents, AI connection, and channel setup (website/phone/WhatsApp) are all managed inside the Hire Alien app now — this page only edits the agent's identity.</p>
+
+      <div class="wizard-nav">
+        <button class="btn btn-secondary" style="color:var(--danger); border-color:var(--danger);" onclick="deleteAgent()">Delete this agent</button>
+        <button class="btn btn-primary" onclick="saveAgent()">Save changes</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/cookie-consent.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
+<script>
+let user, agent, agentId;
+
+(async () => {
+  user = requireAuth();
+  if (!user) return;
+  const params = new URLSearchParams(window.location.search);
+  agentId = params.get('id');
+
+  try {
+    agent = await fetchAgent(agentId);
+  } catch (err) {
+    document.querySelector('.main').innerHTML = '<div class="empty-state"><h3>Agent not found</h3><a href="dashboard.html" class="btn btn-primary">Back to dashboard</a></div>';
+    return;
+  }
+
+  document.getElementById('page-title').textContent = `Manage — ${agent.name}`;
+  document.getElementById('deploy-link').href = `deploy.html?id=${agent.id}`;
+  document.getElementById('analytics-link').href = `analytics.html?id=${agent.id}`;
+  document.getElementById('f-name').value = agent.name || '';
+  document.getElementById('f-tone').value = agent.tone || 'friendly';
+  /* An agent created before this feature has no voiceGender, and the
+     voice it has actually been speaking with is female — `marin` was
+     the hardcoded default — so that is what the form must show.
+     Defaulting to the first option by accident would be the same
+     answer here, but only by luck, and luck is not a reason. */
+  document.getElementById('f-voice').value = agent.voiceGender === 'male' ? 'male' : 'female';
+  document.getElementById('f-prompt').value = agent.systemPrompt || '';
+  renderStatusBtn();
+})();
+
+function renderStatusBtn() {
+  const btn = document.getElementById('toggle-status-btn');
+  btn.textContent = agent.status === 'live' ? 'Pause agent' : 'Set live';
+}
+
+async function saveAgent() {
+  const updates = {
+    name: document.getElementById('f-name').value.trim(),
+    tone: document.getElementById('f-tone').value,
+    voiceGender: document.getElementById('f-voice').value,
+    systemPrompt: document.getElementById('f-prompt').value.trim(),
+  };
+  try {
+    agent = await updateAgentAPI(agentId, updates);
+    toast('Changes saved');
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+document.getElementById('toggle-status-btn').addEventListener('click', async () => {
+  const newStatus = agent.status === 'live' ? 'paused' : 'live';
+  try {
+    agent = await updateAgentAPI(agentId, { status: newStatus });
+    renderStatusBtn();
+    toast(`Agent is now ${agent.status}`);
+  } catch (err) {
+    toast(err.message);
+  }
+});
+
+async function deleteAgent() {
+  if (!confirm('Delete this AI employee? This cannot be undone.')) return;
+  try {
+    await deleteAgentAPI(agentId);
+    window.location.href = 'dashboard.html';
+  } catch (err) {
+    toast(err.message);
+  }
+}
+</script>
+</body>
+</html>

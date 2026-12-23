@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /wizard.html
+Disallow: /deploy.html
+Disallow: /manage.html
+Disallow: /analytics.html
+Disallow: /admin.html
+
+Sitemap: https://www.hirealien.ai/sitemap.xml
+Disallow: /admin-panel.html

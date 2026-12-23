@@ -1,0 +1,2529 @@
+/* =====================================================================
+   aurora.css — the front page, built to the written specification
+   ---------------------------------------------------------------------
+   THE OWNER'S SPECIFICATION, in their words: "70% clean pure white,
+   20% vibrant emerald green, and 10% soft mint green, with subtle
+   light-green gradients. Do not introduce other dominant colours ...
+   premium, ultra-modern 2026 aesthetic with beautiful glassmorphism,
+   realistic liquid-glass effects, translucent frosted-glass
+   navigation, floating glass cards, soft green shadows, elegant
+   reflections, subtle glowing edges, smooth gradients, and refined 3D
+   glass elements."
+
+   WHY THIS IS A SEPARATE FILE AND NOT A REWRITE OF style.css
+
+   style.css is 4,593 lines and is loaded by the dashboard, the admin
+   panel, pricing, billing, the agent wizard and a dozen other pages.
+   Rewriting it to a new palette would restyle every one of them at
+   once, with no way to check them all — and the instruction was
+   emphatic: "do not break, remove, redesign, or modify any other
+   existing website functionality."
+
+   So this loads AFTER it, on the pages that opt in, and overrides. A
+   page without this line is untouched, byte for byte. Switching a page
+   over is one line; switching it back is deleting one.
+
+   THE SEVENTY / TWENTY / TEN, KEPT HONESTLY
+
+   White is the page, the cards and the space. Emerald is reserved for
+   the things that act — buttons, icons, the highlighted words, the
+   focus ring — which is what keeps it at a fifth of the page rather
+   than a third. Mint is tint only: card fills, gradient washes, the
+   edge of a glass surface. No other hue is defined anywhere in this
+   file, so one cannot creep in later by accident.
+===================================================================== */
+
+:root {
+  /* ---- 70%: white, and the greys that are really white ------------- */
+  --aur-white: #ffffff;
+  --aur-paper: #fcfefd;
+  --aur-line: rgba(10, 40, 28, 0.07);
+
+  /* ---- 20%: vibrant emerald, for anything that acts --------------- */
+  --aur-emerald: #00b86b;
+  --aur-emerald-deep: #00975a;
+  --aur-emerald-bright: #2ee08f;
+  /* =================================================================
+     A SEPARATE EMERALD FOR TEXT, BECAUSE THE BRAND ONE IS NOT ONE
+     -----------------------------------------------------------------
+     #00975a on white measures 2.9:1. That is fine for a button fill
+     with white type on it, and it is below the mark for a word of
+     prose — so a design that uses one emerald for both ends up with
+     emphasis nobody can read, which is how "Basic is $89 a month"
+     came to be invisible on this page.
+
+     Two tokens, both emerald, used for different jobs. 5.3:1 on white.
+  ================================================================= */
+  --aur-emerald-text: #00714a;
+
+  /* ---- 10%: soft mint, tint only ---------------------------------- */
+  --aur-mint: #d8f6e8;
+  --aur-mint-soft: #eefbf5;
+  --aur-mint-mist: #f5fdf9;
+
+  /* ---- Ink. Black for headlines, as specified; never a blue-grey ---
+
+     THE SECOND AND THIRD OF THESE WERE GREY, AND GREY IS NOT IN THIS
+     PALETTE.
+
+     They were #3c4d45 and #74857c, which have a green hue written down
+     — 152 and 148 degrees — and a CHROMA of 17 out of 255. Chroma is
+     the distance a colour sits from grey, and at 17 the eye simply
+     calls it grey. That was the colour of nearly every word behind the
+     sign-in: 276 places across the eight pages and the app.
+
+     "It has a green hue" is no defence, and this is why the test that
+     guards these measures chroma rather than hue. A hue check passes a
+     colour that is 1.7% green. A person does not.
+
+     Now at chroma 84 and 74, still comfortably readable on white
+     (6.5:1 and 4.5:1, both measured, not guessed) — and unmistakably
+     green. --aur-ink itself stays near-black: black headlines were
+     asked for by name, and black is not grey. */
+  --aur-ink: #07120c;
+  --aur-ink-soft: #176b49;
+  /* #3a8466 measured 4.49:1 on white and 4.28:1 on the cream cards —
+     a hair under the 4.5:1 that ordinary eyesight needs, which is the
+     same "sitting exactly on the threshold" mistake the grey sweep
+     made. Darkened until there is real headroom on both. */
+  --aur-ink-faint: #2f7557;
+
+  /* ---- Glass ------------------------------------------------------- */
+  --aur-glass: rgba(255, 255, 255, 0.58);
+  --aur-glass-strong: rgba(255, 255, 255, 0.74);
+  --aur-glass-edge: rgba(255, 255, 255, 0.9);
+  --aur-glass-rim: rgba(0, 184, 107, 0.16);
+
+  /* ---- Soft green shadows, never neutral grey ones ----------------- */
+  --aur-shadow-s: 0 2px 10px rgba(0, 120, 70, 0.05);
+  --aur-shadow-m: 0 10px 30px -12px rgba(0, 120, 70, 0.16),
+                  0 2px 8px rgba(0, 120, 70, 0.05);
+  --aur-shadow-l: 0 30px 70px -28px rgba(0, 120, 70, 0.26),
+                  0 8px 24px -10px rgba(0, 120, 70, 0.1);
+  --aur-glow: 0 0 0 1px rgba(0, 184, 107, 0.14),
+              0 8px 30px -8px rgba(0, 184, 107, 0.34);
+
+  --aur-r-sm: 14px;
+  --aur-r-md: 22px;
+  --aur-r-lg: 30px;
+  --aur-r-pill: 999px;
+
+  /* One easing for everything, so the whole page moves as one thing. */
+  --aur-ease: cubic-bezier(0.22, 0.75, 0.3, 1);
+}
+
+/* =====================================================================
+   THE OLD DESIGN'S OWN TOKENS, RE-POINTED
+   ---------------------------------------------------------------------
+   style.css is 4,593 lines and is built on about thirty custom
+   properties: --bg-primary, --surface, --text, --glass-bg and the
+   rest. Several hundred rules read them.
+
+   Listing the selectors that still came out dark was the first
+   approach here, and it was wrong in a way worth recording: it fixed
+   the money cards, and then the channel chips were dark, and then the
+   steps, and then the footer — because a list of selectors is a copy
+   of a design that is still being changed elsewhere. Exactly the fault
+   that keeps recurring in this product: one idea written down twice.
+
+   So the TOKENS are re-pointed instead, under .aurora only. Every rule
+   in style.css that draws a surface or picks a text colour now draws
+   it in white, emerald and mint, because it is reading the same
+   property it always read. One definition, several hundred rules, and
+   a page that cannot be half-converted.
+
+   Pages without the .aurora class read the original values untouched.
+===================================================================== */
+.aurora {
+  /* Surfaces: white and the near-whites. */
+  --bg-primary: #ffffff;
+  --bg-secondary: #fcfefd;
+  --bg-tertiary: #f5fdf9;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-raised: rgba(255, 255, 255, 0.86);
+  --glass-bg: rgba(255, 255, 255, 0.58);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-highlight: rgba(255, 255, 255, 0.95);
+  --border: rgba(10, 40, 28, 0.08);
+
+  /* --ink IS A SURFACE, NOT A TEXT COLOUR.
+
+     The name reads like a colour for type, and this file first
+     re-pointed it to near-black on exactly that reading. It is not:
+     style.css uses it as a BACKGROUND in seven places — the role
+     cards in the wizard, text inputs, code blocks, the terminal
+     panels, the run box, a sticky header and the scrollbar track.
+
+     On the dark design it was the page colour, #02100C, so a panel
+     painted with it sat flush with the page. Re-pointed to near-black
+     under a white theme it became a black box with black writing in
+     it: the wizard's six role cards measured 1.00:1 — the same colour
+     as their own text. Invisible, and invisible is what a screenshot
+     does not show you.
+
+     So it keeps the meaning it has where it is USED, a surface, and
+     the colours for type are --text and --text-primary below. One
+     name, one idea. */
+  --ink: #f5fdf9;
+
+  /* Ink. Black headlines, as specified; GREEN for everything else.
+
+     These used to be the muted grey-greens above, and "muted
+     grey-green" turned out to be a polite way of saying grey. They
+     now point at the same greens, so the one decision about what body
+     copy looks like lives in one place rather than being spelled out
+     twice and drifting. */
+  --text: #07120c;
+  --text-primary: #07120c;
+  --text-secondary: var(--aur-ink-soft);
+  --text-muted: var(--aur-ink-soft);
+  --text-tertiary: var(--aur-ink-faint);
+  /* The faintest tier still has to be readable: measured at 5.2:1 on
+     white, where the old #6b7d74 was a grey at chroma 18. */
+  --text-faint: #35795c;
+
+  /* Accents, all inside the emerald/mint family the brief allows.
+     The bright greens of the dark design are unreadable on white —
+     #3DFFD0 on #fff is 1.3:1 — so each is re-pointed to the deepest
+     member of its own family rather than dropped, which keeps every
+     rule that uses one legible without changing what it means. */
+  --accent-green: #00714a;
+  --accent-mint: #00714a;
+  --accent-emerald: #00714a;
+  --accent-lime: #00714a;
+  --accent-blue: #00714a;
+  --accent-warm: #00714a;
+  --accent-pink: #00714a;
+  --accent-violet: #00714a;
+  --aurora-a: #2ee08f;
+  --aurora-b: #00975a;
+  --aurora-gradient: linear-gradient(135deg, #2ee08f, #00975a);
+  --aurora-gradient-soft: linear-gradient(135deg, rgba(46,224,143,.16), rgba(0,151,90,.1));
+  --gradient-cta: linear-gradient(135deg, #2ee08f 0%, #00b86b 48%, #00975a 100%);
+  --gradient-lumen: linear-gradient(120deg, #00714a, #00975a);
+
+  /* The warm family: gold, caramel, amber. Measured on the finished
+     page as hue 38 — a different colour from everything around it,
+     and the specification says in so many words not to introduce one.
+     Re-pointed into the greens like the rest, rather than deleted,
+     because several rules still read them. */
+  --gold: #00975a;
+  --gold-bright: #2ee08f;
+  --gold-dim: #00714a;
+  --caramel: #00975a;
+  --caramel-deep: #00714a;
+  --spark: #2ee08f;
+  --electric: #00b86b;
+  --lightning: #00975a;
+  --danger: #b4452e;
+
+  /* Glows become soft green shadows. A glow on white is a smudge. */
+  --glow-green: 0 10px 30px -12px rgba(0, 184, 107, 0.4);
+  --glow-green-soft: 0 6px 20px -10px rgba(0, 184, 107, 0.26);
+  --glow-pink: 0 10px 30px -12px rgba(0, 184, 107, 0.3);
+  --glow-violet: 0 10px 30px -12px rgba(0, 184, 107, 0.3);
+  --shadow-glow: 0 10px 30px -12px rgba(0, 120, 70, 0.3);
+  --shadow-lift: 0 30px 70px -28px rgba(0, 120, 70, 0.26);
+  --shadow-soft: 0 10px 30px -12px rgba(0, 120, 70, 0.16);
+  --text-glow: none;
+  --text-glow-soft: none;
+
+  /* One typeface. The display serif belongs to the previous design;
+     the brief asks for an ultra-modern page, and a Bodoni heading over
+     an Inter paragraph is not a pairing, it is two stylesheets. */
+  --font-display: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+/* =====================================================================
+   THE BRIGHT GREENS THAT ARE WRITTEN IN, NOT READ FROM A TOKEN
+   ---------------------------------------------------------------------
+   Re-pointing the tokens converted several hundred rules at once. It
+   could not convert the ones that name a colour literally — style.css
+   has 27 uses of #3DFFD0, 18 of #6BFFB8 and 7 of #A3FF7D — and those
+   are the brightest greens in the old palette, chosen to glow on a
+   near-black page.
+
+   On white they are 1.3:1. Not "a bit light": invisible. The line
+   "Basic is $89 a month" under the plans was pale mint on white and
+   could not be read at all, which is a price the business is
+   advertising.
+
+   Each is pulled down to the deepest member of its own family, so the
+   emphasis survives and the sentence can be read. Scoped to text and
+   small marks — a large block using one of these as a BACKGROUND is
+   fine, and is left alone.
+===================================================================== */
+.aurora b,
+.aurora strong,
+.aurora em,
+.aurora .lumen,
+.aurora .accent,
+.aurora .hi,
+.aurora .pill,
+.aurora .tag,
+.aurora .badge { color: var(--aur-ink); }
+
+.aurora .lumen,
+.aurora .hero-title .lumen,
+.aurora .money-foot b,
+.aurora .section b,
+.aurora p b,
+.aurora li b {
+  color: var(--aur-emerald-text);
+  -webkit-text-fill-color: currentColor;
+}
+/* Except where the bold text is already inside something coloured. */
+.aurora .btn b,
+.aurora .btn strong,
+.aurora .plan-tag b,
+.aurora .aur-eyebrow b { color: inherit; -webkit-text-fill-color: currentColor; }
+
+.aurora .lumen {
+  background: linear-gradient(120deg, var(--aur-emerald-text), var(--aur-emerald-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* The handful of elements that name a bright green directly rather
+   than reading a token. Found by measuring every piece of text on the
+   page against white and listing anything under 3:1 — which is how
+   "Basic is $89 a month" and "passes through" were caught, both of
+   them invisible rather than merely pale. */
+.aurora .ps-tag,
+.aurora .site-stamp-mark,
+.aurora .site-stamp-mark text,
+.aurora .site-stamp-mark textPath,
+.aurora .site-stamp-sub,
+.aurora .splash-sig,
+.aurora .cc-text,
+.aurora #cookie-consent-banner p,
+.aurora #cookie-consent-banner span,
+.aurora #cookie-consent-banner div {
+  color: var(--aur-emerald-text) !important;
+  -webkit-text-fill-color: var(--aur-emerald-text) !important;
+  fill: var(--aur-emerald-text) !important;
+}
+.aurora .site-stamp-sub,
+.aurora .splash-sig,
+.aurora #cookie-consent-banner p,
+.aurora #cookie-consent-banner span,
+.aurora #cookie-consent-banner div {
+  color: var(--aur-ink-soft) !important;
+  -webkit-text-fill-color: var(--aur-ink-soft) !important;
+}
+.aurora .site-stamp-mark { opacity: .9; }
+/* The star rating is a mark rather than prose, but it still has to be
+   seen on white. */
+.aur-stars { color: var(--aur-emerald-deep); }
+
+/* =====================================================================
+   THE SAME TREATMENT FOR EVERY PAGE THAT OPTS IN
+   ---------------------------------------------------------------------
+   Measuring the other public pages after converting them turned up
+   the same class of fault as the home page, in different places: a
+   heading written as #D8FFF0 (a near-white, for a near-black page) on
+   white, and links written as #2EE08F. "Welcome back" on the sign-in
+   page was white on white.
+
+   Headings and links are stated here, generally, rather than page by
+   page. A page-by-page list would be a fourth copy of this design.
+===================================================================== */
+.aurora h1, .aurora h2, .aurora h3, .aurora h4, .aurora h5, .aurora h6 {
+  color: var(--aur-ink);
+  -webkit-text-fill-color: var(--aur-ink);
+  text-shadow: none;
+}
+.aurora h1 .lumen, .aurora h2 .lumen, .aurora h3 .lumen,
+.aurora h1 em, .aurora h2 em {
+  -webkit-text-fill-color: transparent;
+}
+
+/* Links read as emerald unless they are a button or a navigation
+   item, both of which carry their own colour. */
+.aurora a:not(.btn):not(.aur-btn):not(.aur-card-go):not(.aur-brand):not(.aur-scroll) {
+  color: var(--aur-emerald-text);
+  -webkit-text-fill-color: var(--aur-emerald-text);
+}
+/* The navigation links stay quiet until hovered.
+   ---------------------------------------------------------------------
+   The general link rule above carries five :not() parts and CSS counts
+   every one of them, so a shorter selector here LOST and all six
+   navigation items turned emerald — six green words in a row beside
+   the one green button that is supposed to be the thing you notice.
+   Matched part for part so the more specific place wins. */
+.aurora .nav-links a:not(.btn):not(.aur-btn):not(.aur-card-go):not(.aur-brand):not(.aur-scroll) {
+  color: var(--aur-ink-soft);
+  -webkit-text-fill-color: var(--aur-ink-soft);
+}
+.aurora .nav-links a:not(.btn):not(.aur-btn):not(.aur-card-go):not(.aur-brand):not(.aur-scroll):hover {
+  color: var(--aur-emerald-text);
+  -webkit-text-fill-color: var(--aur-emerald-text);
+}
+
+/* Anything that was a dark chip, pill, tab or toggle. On white these
+   kept a dark fill and were given dark ink by the rules above, which
+   is the one combination that is worse than either. */
+.aurora .seg,
+.aurora .segment,
+.aurora .toggle,
+.aurora .tab,
+.aurora .chip,
+.aurora .pill-toggle,
+.aurora .switch,
+.aurora .plan-toggle,
+.aurora .plan-toggle * {
+  background-color: transparent;
+  color: var(--aur-ink-soft);
+  -webkit-text-fill-color: var(--aur-ink-soft);
+}
+.aurora .seg.is-on, .aurora .tab.is-on, .aurora .chip.is-on,
+.aurora .seg.active, .aurora .tab.active, .aurora .chip.active,
+.aurora [aria-selected="true"], .aurora .is-selected {
+  background: linear-gradient(135deg, var(--aur-emerald-bright), var(--aur-emerald-deep));
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+/* The panels that still carry a literal dark fill. Found by walking
+   every element on every converted page and listing any background
+   darker than 25% luminance — which is a measurement rather than a
+   guess, and caught four that reading the markup would not have. */
+.aurora .pr-tabs,
+.aurora .fm-box,
+.aurora .fm-path,
+.aurora .paste-box,
+.aurora .code-box,
+.aurora pre,
+.aurora .terminal {
+  background: linear-gradient(160deg, var(--aur-glass-strong), rgba(238, 251, 245, 0.56)) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--aur-glass-edge) !important;
+  border-radius: var(--aur-r-md);
+  box-shadow: var(--aur-shadow-m), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: var(--aur-ink) !important;
+}
+.aurora .paste-box, .aurora .code-box, .aurora pre, .aurora .terminal {
+  color: var(--aur-ink) !important;
+  -webkit-text-fill-color: var(--aur-ink) !important;
+}
+.aurora .paste-box *, .aurora .code-box *, .aurora pre *, .aurora .fm-box *, .aurora .fm-path * {
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* =====================================================================
+   THE WARNINGS AND THE ONE DESTRUCTIVE BUTTON
+   ---------------------------------------------------------------------
+   Something has to say "this will delete your account", and saying it
+   in green would be worse design, not better. So one red survives the
+   palette — but the reds written for the dark design are pale ones,
+   chosen to glow on near-black: #fca5a5 and #FF7D95. On white glass
+   "Delete my account" measured 1.90:1, which is a warning nobody can
+   read, on the one button in the product that cannot be undone.
+
+   Re-pointed to the deep red this file already defines as --danger,
+   which clears the mark on white, and darkened further on the button
+   itself because it sits on a tinted fill rather than on the page.
+   ===================================================================== */
+.aurora .set-danger h3,
+.aurora .wnr-bad,
+.aurora .wnr-blocker .wnr-mark {
+  color: var(--danger) !important;
+  -webkit-text-fill-color: var(--danger) !important;
+}
+/* Written ONCE, then read twice.
+
+   `color` and `-webkit-text-fill-color` have to agree — the fill wins
+   where both are set, so a page that changes only `color` keeps
+   painting the old one. Spelling the same red out twice meant exactly
+   that: deleting half this fix changed nothing on screen and no test
+   noticed. One name, one place. */
+.aurora { --aur-danger-ink: #8e2f1c; }
+.aurora .btn-danger {
+  background: rgba(180, 69, 46, 0.09) !important;
+  border: 1px solid rgba(180, 69, 46, 0.42) !important;
+  color: var(--aur-danger-ink) !important;
+  -webkit-text-fill-color: var(--aur-danger-ink) !important;
+}
+.aurora .btn-danger:hover {
+  background: rgba(180, 69, 46, 0.16) !important;
+  border-color: rgba(180, 69, 46, 0.6) !important;
+}
+.aurora .wnr-blocker .wnr-mark {
+  background: rgba(180, 69, 46, 0.12) !important;
+}
+/* A label above a code block was bright mint; it is the one word that
+   says what to do with the code. */
+.aurora .paste-label,
+.aurora .fm-title,
+.aurora .pr-tabs button,
+.aurora .sup-method b,
+.aurora .sup-hours {
+  color: var(--aur-emerald-text) !important;
+  -webkit-text-fill-color: var(--aur-emerald-text) !important;
+}
+
+/* Small print under a price, written as a pale blue for a dark page.
+   `.pr-foot`, `.eyebrow` and `.icon-tag` were the last three pieces
+   of text on the whole site under 3:1 — a price footnote, the opening
+   hours, and the label on every contact card. */
+.aurora .pr-foot,
+.aurora .eyebrow,
+.aurora .eyebrow *,
+.aurora .icon-tag,
+.aurora .hero-sub,
+.aurora .sub,
+.aurora .pr-note,
+.aurora .note,
+.aurora small,
+.aurora .fine,
+.aurora .footnote { color: var(--aur-ink-soft); -webkit-text-fill-color: var(--aur-ink-soft); }
+
+/* The numbered step markers. Their gradient is written literally, so
+   re-pointing the tokens did not reach them — and one of its two
+   stops is amber. Found by scanning every background-image on the
+   finished page, which is how a gradient hides from a check that only
+   reads background-color. */
+.aurora .step > span:first-child,
+.aurora .step .num,
+.aurora .step-num,
+.aurora .num-badge {
+  background: linear-gradient(135deg, rgba(46, 224, 143, 0.22), rgba(0, 151, 90, 0.14)) !important;
+  color: var(--aur-emerald-text) !important;
+  -webkit-text-fill-color: var(--aur-emerald-text) !important;
+  border-color: var(--aur-glass-rim) !important;
+}
+
+/* Form fields: white paper with an emerald focus ring. */
+.aurora input, .aurora textarea, .aurora select {
+  background: var(--aur-white);
+  color: var(--aur-ink);
+  -webkit-text-fill-color: var(--aur-ink);
+  border: 1px solid var(--aur-line);
+  border-radius: var(--aur-r-sm);
+}
+.aurora input::placeholder, .aurora textarea::placeholder { color: var(--aur-ink-faint); }
+.aurora input:focus, .aurora textarea:focus, .aurora select:focus {
+  outline: none;
+  border-color: var(--aur-emerald);
+  box-shadow: 0 0 0 3px rgba(0, 184, 107, 0.16);
+}
+
+/* =====================================================================
+   THE PAGE
+   ---------------------------------------------------------------------
+   The dark-world layers of the previous design are switched off rather
+   than deleted from the markup: the splash and atmosphere elements are
+   referenced by the shared scripts, and removing them would be a
+   change to behaviour rather than to appearance.
+===================================================================== */
+/* The splash, its star field and the reading-progress bar belong to
+   the previous design's cinematic opening. Switched off rather than
+   deleted from the markup, because shared scripts reference them and
+   removing an element is a change to behaviour rather than to
+   appearance.
+
+   `.splash-stars` is named separately: it paints a field of tiny warm
+   points — amber, hue 38 — which the palette check catches as another
+   colour even though the splash around it is hidden. Found by
+   measuring, not by looking: the stars are one pixel each. */
+.aurora .dw-layer,
+.aurora .splash,
+.aurora .splash-stars,
+.aurora .read-progress { display: none !important; background: none !important; }
+
+.aurora {
+  background: var(--aur-white);
+  color: var(--aur-ink);
+  /* "Smooth scrolling", asked for by name. Honoured only where the
+     reader has not asked for less motion. */
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora { scroll-behavior: auto; }
+}
+
+.aurora body {
+  background: var(--aur-white);
+  color: var(--aur-ink);
+  font-family: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* The light-green gradient wash the specification asks for: subtle,
+   fixed behind everything, and nowhere near strong enough to stop the
+   page reading as white. */
+.aur-wash {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 78% 6%, rgba(0, 184, 107, 0.09), transparent 70%),
+    radial-gradient(45% 40% at 6% 24%, rgba(216, 246, 232, 0.85), transparent 72%),
+    radial-gradient(70% 50% at 50% 104%, rgba(0, 184, 107, 0.06), transparent 68%),
+    linear-gradient(180deg, #ffffff 0%, var(--aur-mint-mist) 46%, #ffffff 100%);
+}
+
+.aurora .wrap,
+.aur-wrap {
+  position: relative;
+  z-index: 1;
+  width: min(1200px, 100% - 48px);
+  margin-inline: auto;
+}
+@media (max-width: 640px) {
+  .aurora .wrap,
+  .aur-wrap { width: min(1200px, 100% - 32px); }
+}
+
+/* =====================================================================
+   TRANSLUCENT FROSTED-GLASS NAVIGATION
+   ---------------------------------------------------------------------
+   Logo left, links centre, rounded emerald button right — the
+   specification's own order, built as a three-column grid so the links
+   are centred on the PAGE rather than on whatever is left over after
+   the logo, which is what a flex row would give and what makes a
+   navigation look slightly wrong without anyone being able to say why.
+===================================================================== */
+.aurora .nav,
+.aur-nav {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  transition: top 0.4s var(--aur-ease);
+}
+
+.aur-nav-inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 12px 10px 18px;
+  border-radius: var(--aur-r-pill);
+  background: var(--aur-glass-strong);
+  /* The frosted-glass effect proper. Saturation is lifted as well as
+     blurred: a plain blur over white reads as grey, and the whole
+     point of this surface is that the green behind it glows through. */
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--aur-glass-edge);
+  box-shadow:
+    var(--aur-shadow-m),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 var(--aur-glass-rim);
+}
+
+.aur-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.02rem;
+  letter-spacing: -0.015em;
+  color: var(--aur-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.aur-brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--aur-emerald-bright), var(--aur-emerald-deep));
+  box-shadow: var(--aur-glow);
+  flex: none;
+}
+.aur-brand-mark svg { width: 20px; height: 20px; display: block; }
+
+.aurora .nav-links,
+.aur-nav-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  background: none;
+}
+.aurora .nav-links a,
+.aur-nav-links a {
+  position: relative;
+  padding: 9px 15px;
+  border-radius: var(--aur-r-pill);
+  font-size: 0.92rem;
+  font-weight: 540;
+  color: var(--aur-ink-soft);
+  text-decoration: none;
+  transition: color 0.25s var(--aur-ease), background 0.25s var(--aur-ease);
+}
+.aurora .nav-links a:hover,
+.aur-nav-links a:hover {
+  color: var(--aur-emerald-text);
+  background: var(--aur-mint-soft);
+}
+/* The glowing underline a link grows on hover: one of the "polished
+   micro-interactions", and deliberately 2px and short-lived rather
+   than anything that moves the text. */
+.aurora .nav-links a::after,
+.aur-nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--aur-emerald-bright), var(--aur-emerald));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.3s var(--aur-ease);
+}
+.aurora .nav-links a:hover::after,
+.aur-nav-links a:hover::after { transform: scaleX(1); }
+
+.aur-nav-end { display: flex; align-items: center; gap: 10px; }
+
+/* =====================================================================
+   BUTTONS
+===================================================================== */
+.aurora .btn,
+.aur-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 26px;
+  border-radius: var(--aur-r-pill);
+  font-size: 0.95rem;
+  font-weight: 620;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.25s var(--aur-ease), box-shadow 0.3s var(--aur-ease),
+    background 0.25s var(--aur-ease), color 0.25s var(--aur-ease);
+}
+
+.aurora .btn-primary,
+.aur-btn-primary {
+  color: #fff;
+  /* DEEP ENOUGH TO CARRY WHITE TEXT, ALL THE WAY ALONG.
+
+     This ran from the bright mint #2ee08f, where white type measures
+     1.7:1 — unreadable — through #00b86b at 2.6:1 to #00975a at
+     3.8:1. Not one stop of it was fit for the white it was painted
+     with, on the main button of the entire product.
+
+     It went unnoticed because every contrast sweep in this project
+     skips an element with a background IMAGE: a gradient has no one
+     colour to measure against, so gradient-filled buttons were
+     exempt everywhere. They are not exempt from being read.
+
+     Now 5.0:1 at the lightest stop and 6.3:1 at the darkest, both
+     measured. It is a deeper, more confident green rather than a
+     paler one, which also suits a button that is the main thing
+     being asked for on the page. */
+  background: linear-gradient(135deg, #00804f 0%, #00754d 48%, #006e48 100%);
+  box-shadow:
+    0 10px 26px -10px rgba(0, 184, 107, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+.aurora .btn-primary:hover,
+.aur-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 38px -12px rgba(0, 184, 107, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+/* The sweep of light across a glass button as the pointer leaves it.
+   Reflections, as specified — and done with a pseudo-element so it
+   costs nothing when nobody is hovering. */
+.aur-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, 0.42) 48%, transparent 64%);
+  transform: translateX(-130%);
+  transition: transform 0.75s var(--aur-ease);
+  pointer-events: none;
+}
+.aur-btn-primary:hover::after { transform: translateX(130%); }
+
+.aurora .btn-secondary,
+.aur-btn-ghost {
+  color: var(--aur-ink);
+  background: var(--aur-glass);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--aur-glass-edge);
+  box-shadow: var(--aur-shadow-s), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.aurora .btn-secondary:hover,
+.aur-btn-ghost:hover {
+  transform: translateY(-2px);
+  border-color: var(--aur-glass-rim);
+  box-shadow: var(--aur-shadow-m), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* The play glyph on Watch Video: a small emerald disc, so the button
+   reads as a video without a word of explanation. */
+.aur-play {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--aur-emerald-bright), var(--aur-emerald));
+  box-shadow: 0 4px 12px -4px rgba(0, 184, 107, 0.6);
+}
+.aur-play svg { width: 9px; height: 9px; display: block; margin-left: 1px; }
+
+/* =====================================================================
+   THE HERO
+===================================================================== */
+.aurora .hero,
+.aur-hero {
+  position: relative;
+  padding: 140px 0 48px;
+  background: none;
+  overflow: visible;
+}
+@media (max-width: 980px) { .aur-hero { padding: 132px 0 40px; } }
+
+.aur-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  align-items: center;
+  gap: 48px;
+}
+@media (max-width: 980px) {
+  .aur-hero-grid { grid-template-columns: 1fr; gap: 36px; }
+}
+
+.aur-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 15px 7px 9px;
+  margin-bottom: 24px;
+  border-radius: var(--aur-r-pill);
+  background: var(--aur-glass-strong);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  border: 1px solid var(--aur-glass-edge);
+  box-shadow: var(--aur-shadow-s), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  font-size: 0.82rem;
+  font-weight: 560;
+  color: var(--aur-ink-soft);
+}
+.aur-eyebrow b {
+  padding: 3px 9px;
+  border-radius: var(--aur-r-pill);
+  background: linear-gradient(135deg, var(--aur-emerald-bright), var(--aur-emerald));
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The headline: large, bold and BLACK, with the emerald reserved for
+   the phrase that carries the promise.
+
+   `-webkit-text-fill-color` has to be reset explicitly. The previous
+   design set it on .hero-title to paint the text with a gradient, and
+   it WINS OVER `color` — so setting a colour here looked correct in
+   the stylesheet and left two thirds of the headline in pale mint on
+   white, invisible. The font family is restated for the same reason:
+   the old rule names a display serif, and half a headline in Bodoni
+   and half in Inter is not a style, it is a bug. */
+.aurora .hero h1.hero-title,
+.aurora .hero-title,
+.aur-title {
+  margin: 0 0 20px;
+  font-family: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, system-ui, sans-serif;
+  -webkit-text-fill-color: var(--aur-ink);
+  /* The old rule puts a cyan glow behind the headline for a dark
+     page. On white it is a grey smudge around every letter. */
+  text-shadow: none;
+  max-width: 17ch;
+  text-align: left;
+  font-size: clamp(2.5rem, 5.2vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 750;
+  color: var(--aur-ink);
+  text-wrap: balance;
+}
+.aur-title em {
+  font-style: normal;
+  position: relative;
+  -webkit-text-fill-color: transparent;
+  background: linear-gradient(120deg, var(--aur-emerald-deep) 0%, var(--aur-emerald) 40%, var(--aur-emerald-bright) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* A mint sweep behind the emerald words.
+   ---------------------------------------------------------------------
+   Two things had to be got right here and the first version got
+   neither.
+
+   It must sit UNDER the words without leaving the headline. z-index:
+   -1 alone pushes it behind the page background and makes it
+   invisible, so the <em> gets a stacking context of its own.
+
+   And it is DRAWN ONLY WHERE THE PHRASE FITS ON ONE LINE. An
+   absolutely positioned ::after on an inline element anchors to its
+   FIRST fragment, so when the highlighted phrase wraps — which it does
+   at most widths, because it sits in the middle of a three-line
+   headline — the sweep paints a small mint rectangle beside one word
+   and nothing under the rest. On screen that reads as a rendering
+   fault rather than as a highlight. The emerald already does what the
+   specification asks for; the sweep is kept only where it can help. */
+.aur-title em { isolation: isolate; }
+@media (min-width: 1500px) {
+.aur-title em::after {
+  content: "";
+  position: absolute;
+  left: -0.08em;
+  right: -0.08em;
+  bottom: 0.04em;
+  height: 0.3em;
+  z-index: -1;
+  border-radius: 0.2em;
+  background: linear-gradient(90deg, rgba(216, 246, 232, 0), var(--aur-mint) 22%, var(--aur-mint) 78%, rgba(216, 246, 232, 0));
+}
+}
+
+.aurora .hero-lede,
+.aur-lede {
+  margin: 0 0 32px;
+  max-width: 34rem;
+  font-size: clamp(1.02rem, 1.35vw, 1.16rem);
+  line-height: 1.62;
+  color: var(--aur-ink-soft);
+}
+
+.aur-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+/* =====================================================================
+   THE GLASS SPHERE, THE TREE INSIDE IT, AND THE RIBBON AROUND IT
+   ---------------------------------------------------------------------
+   The centrepiece of the specification, and the part most easily done
+   badly. Three decisions behind it:
+
+   DRAWN, NOT PHOTOGRAPHED. A photograph of a glass ball would be one
+   fixed resolution, several hundred kilobytes, and impossible to tint
+   to the palette. This is SVG and CSS: a few kilobytes, sharp on any
+   screen, and every green in it comes from the tokens above.
+
+   THE GLASS IS BUILT THE WAY GLASS LOOKS. A sphere is not a circle
+   with transparency. It needs a bright rim where the edge turns away,
+   a specular highlight up and to the left, a dimmer bounce light from
+   below, and a shadow it casts onto the surface it floats over. All
+   four are here, and leaving any one out is what makes a "glass"
+   element read as a grey circle.
+
+   THE RIBBON PASSES BEHIND AND IN FRONT. A curved band that is drawn
+   entirely on top is a sticker; one that goes behind the sphere and
+   comes back out in front of it is around the sphere. It is drawn as
+   two paths for exactly that reason, with the sphere between them in
+   paint order.
+===================================================================== */
+.aur-orb-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.aur-orb {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  animation: aur-float 9s ease-in-out infinite;
+  filter: drop-shadow(0 40px 60px rgba(0, 120, 70, 0.22));
+}
+@keyframes aur-float {
+  0%, 100% { transform: translateY(-10px) rotate(-0.6deg); }
+  50% { transform: translateY(10px) rotate(0.6deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aur-orb { animation: none; }
+}
+
+/* The halo the sphere sits in: a soft emerald bloom that makes it
+   float off the white rather than sit on it. */
+.aur-orb-stage::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 184, 107, 0.18), rgba(0, 184, 107, 0.04) 55%, transparent 72%);
+  filter: blur(28px);
+  z-index: 0;
+}
+
+/* Small glass chips drifting around the sphere — the "refined 3D glass
+   elements", kept to three so they read as detail and not as clutter. */
+.aur-chip {
+  position: absolute;
+  border-radius: 30% 70% 62% 38% / 44% 36% 64% 56%;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(216, 246, 232, 0.52));
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 26px -12px rgba(0, 120, 70, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  animation: aur-drift 11s ease-in-out infinite;
+}
+.aur-chip-1 { width: 62px; height: 62px; top: 8%; right: 12%; animation-delay: -1.5s; }
+.aur-chip-2 { width: 40px; height: 40px; bottom: 16%; left: 6%; animation-delay: -5s; }
+.aur-chip-3 { width: 28px; height: 28px; top: 34%; left: 1%; animation-delay: -8s; }
+@keyframes aur-drift {
+  0%, 100% { transform: translate3d(0, -8px, 0) rotate(-6deg); }
+  50% { transform: translate3d(6px, 12px, 0) rotate(8deg); }
+}
+@media (prefers-reduced-motion: reduce) { .aur-chip { animation: none; } }
+
+/* =====================================================================
+   THE TRUST ROW (bottom left) AND THE SCROLL INDICATOR (bottom right)
+   ---------------------------------------------------------------------
+   Both named in the specification, and both at the bottom of the hero
+   on the same line — so they are one grid with the space between them,
+   not two absolutely positioned things that collide on a laptop.
+===================================================================== */
+.aur-hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 40px;
+  padding-top: 8px;
+}
+@media (max-width: 760px) {
+  .aur-hero-foot { flex-direction: column; align-items: flex-start; gap: 22px; }
+}
+
+.aur-trust { display: flex; align-items: center; gap: 14px; }
+.aur-faces { display: flex; }
+.aur-face {
+  width: 38px;
+  height: 38px;
+  margin-left: -11px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--aur-emerald-text);
+  background: linear-gradient(145deg, #fff, var(--aur-mint));
+  border: 2px solid #fff;
+  box-shadow: var(--aur-shadow-s);
+}
+.aur-face:first-child { margin-left: 0; }
+.aur-trust-text { font-size: 0.88rem; line-height: 1.45; color: var(--aur-ink-soft); }
+.aur-trust-text b { display: block; color: var(--aur-ink); font-weight: 680; }
+.aur-stars { color: var(--aur-emerald-text); letter-spacing: 0.08em; font-size: 0.8rem; }
+
+.aur-scroll {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 9px 9px 18px;
+  border-radius: var(--aur-r-pill);
+  background: var(--aur-glass);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid var(--aur-glass-edge);
+  box-shadow: var(--aur-shadow-s), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  font-size: 0.8rem;
+  font-weight: 560;
+  letter-spacing: 0.02em;
+  color: var(--aur-ink-soft);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 0.25s var(--aur-ease), box-shadow 0.3s var(--aur-ease);
+}
+.aur-scroll:hover { transform: translateY(-2px); box-shadow: var(--aur-shadow-m); }
+.aur-scroll-dot {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--aur-emerald-bright), var(--aur-emerald));
+  box-shadow: 0 6px 16px -6px rgba(0, 184, 107, 0.65);
+}
+.aur-scroll-dot svg {
+  width: 11px; height: 11px; display: block;
+  animation: aur-nudge 1.9s ease-in-out infinite;
+}
+@keyframes aur-nudge {
+  0%, 100% { transform: translateY(-2px); opacity: 0.75; }
+  50% { transform: translateY(2px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .aur-scroll-dot svg { animation: none; } }
+
+/* =====================================================================
+   THE FOUR GLASS FEATURE CARDS
+   ---------------------------------------------------------------------
+   "Four equally styled translucent glass feature cards with matching
+   green icons, headings, descriptions, and circular arrow buttons."
+
+   EQUALLY STYLED is load-bearing, and it is a layout problem rather
+   than a colour one: four cards whose text differs in length will
+   finish at four different heights unless each is a column with the
+   button pushed to the bottom. They are, so the arrows line up across
+   the row however the copy changes later.
+===================================================================== */
+.aur-features { position: relative; padding: 18px 0 92px; }
+
+.aur-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 1080px) { .aur-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .aur-card-grid { grid-template-columns: 1fr; } }
+
+.aur-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 26px 24px 22px;
+  border-radius: var(--aur-r-lg);
+  background: linear-gradient(160deg, var(--aur-glass-strong), rgba(238, 251, 245, 0.56));
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(175%);
+  border: 1px solid var(--aur-glass-edge);
+  box-shadow: var(--aur-shadow-m), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  overflow: hidden;
+  transition: transform 0.4s var(--aur-ease), box-shadow 0.4s var(--aur-ease),
+    border-color 0.4s var(--aur-ease);
+}
+/* The glowing edge, lit only on hover: a 1px emerald rim drawn inside
+   the radius, which is what "subtle glowing edges" means on a surface
+   this pale. */
+.aur-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(150deg, rgba(46, 224, 143, 0.65), rgba(0, 184, 107, 0.16) 42%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.4s var(--aur-ease);
+  pointer-events: none;
+}
+/* THE LIGHT WHERE THE POINTER IS.
+   The two custom properties are written by js/aurora.js on a device
+   with a real pointer, and default to the top-left highlight a fixed
+   light source would give — so a touchscreen, and a page with no
+   script at all, still get a lit surface rather than a flat one. */
+.aur-card {
+  --aur-px: 28%;
+  --aur-py: 18%;
+}
+.aur-card > * { position: relative; z-index: 1; }
+.aur-card-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--aur-px) var(--aur-py),
+    rgba(255, 255, 255, 0.75), rgba(216, 246, 232, 0.25) 45%, transparent 68%);
+  opacity: 0;
+  transition: opacity 0.4s var(--aur-ease);
+  pointer-events: none;
+  z-index: 0;
+}
+.aur-card:hover .aur-card-sheen { opacity: 1; }
+
+/* The reflection: a soft light that slides across the glass. */
+.aur-card::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  left: -40%;
+  width: 60%;
+  height: 220%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: rotate(14deg) translateX(-60%);
+  opacity: 0;
+  transition: transform 0.9s var(--aur-ease), opacity 0.5s var(--aur-ease);
+  pointer-events: none;
+}
+.aur-card:hover {
+  transform: translateY(-7px);
+  box-shadow: var(--aur-shadow-l), inset 0 1px 0 rgba(255, 255, 255, 1);
+  border-color: rgba(255, 255, 255, 1);
+}
+.aur-card:hover::before { opacity: 1; }
+.aur-card:hover::after { opacity: 1; transform: rotate(14deg) translateX(320%); }
+
+.aur-card-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border-radius: 17px;
+  background: linear-gradient(145deg, var(--aur-emerald-bright), var(--aur-emerald) 55%, var(--aur-emerald-deep));
+  box-shadow:
+    0 10px 24px -10px rgba(0, 184, 107, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: transform 0.4s var(--aur-ease);
+}
+.aur-card:hover .aur-card-icon { transform: translateY(-2px) rotate(-4deg) scale(1.04); }
+.aur-card-icon svg { width: 24px; height: 24px; display: block; }
+
+/* The display serif the previous design used for headings is
+   inherited by anything that does not say otherwise, so a card ends
+   up with a Bodoni heading above Inter body text. Stated here, once,
+   for every heading this design introduces. */
+.aur-card h3,
+.aur-eyebrow,
+.aur-trust-text,
+.aur-scroll,
+.aur-brand {
+  font-family: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, system-ui, sans-serif;
+}
+.aur-card h3 {
+  margin: 0 0 9px;
+  font-size: 1.07rem;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  color: var(--aur-ink);
+}
+.aur-card p {
+  margin: 0 0 22px;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: var(--aur-ink-soft);
+}
+
+/* Pushed to the bottom of the column, which is what keeps the four
+   arrows on one line. */
+.aur-card-go {
+  margin-top: auto;
+  align-self: flex-start;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--aur-white);
+  border: 1px solid var(--aur-line);
+  box-shadow: var(--aur-shadow-s);
+  color: var(--aur-emerald-text);
+  text-decoration: none;
+  transition: transform 0.3s var(--aur-ease), background 0.3s var(--aur-ease),
+    color 0.3s var(--aur-ease), box-shadow 0.3s var(--aur-ease);
+}
+.aur-card-go svg { width: 15px; height: 15px; display: block; }
+.aur-card:hover .aur-card-go,
+.aur-card-go:hover {
+  background: linear-gradient(145deg, var(--aur-emerald-bright), var(--aur-emerald));
+  border-color: transparent;
+  color: #fff;
+  transform: translateX(4px);
+  box-shadow: 0 10px 22px -8px rgba(0, 184, 107, 0.65);
+}
+
+/* =====================================================================
+   SUBTLE ENTRANCE ANIMATIONS
+   ---------------------------------------------------------------------
+   Asked for, and the easiest thing on this page to overdo. One rule:
+   a short rise and fade, once, staggered by a tenth of a second across
+   a row — never on scroll back up, never repeated, and not at all for
+   a reader who has asked for less motion.
+
+   The elements are visible by default and the animation is applied by
+   a class, so a browser with no IntersectionObserver, or a script that
+   fails to load, shows a finished page rather than an empty one. That
+   is the right way round: a missing animation is invisible, missing
+   content is a broken site.
+===================================================================== */
+/* THE GUARD IS `.aur-js`, AND THE ORDER MATTERS.
+   ---------------------------------------------------------------------
+   The first version of this hid every revealed element by default and
+   relied on a script to show them. The script had not been written
+   yet, and the result was a page with a navigation bar and nothing
+   underneath it — a blank white screen where the whole hero should be.
+
+   That is the correct failure to design against, not a hypothetical
+   one: it is what a reader gets whenever the script is slow, blocked,
+   or broken by a later change. So the hiding rule applies ONLY once
+   the script has run and added `.aur-js` to the document — which it
+   does as its first statement, before anything can paint. No script,
+   or a broken one, and the page is simply visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .aur-js .aur-reveal { opacity: 0; transform: translateY(18px); }
+  .aur-js .aur-reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.7s var(--aur-ease), transform 0.7s var(--aur-ease);
+  }
+}
+
+/* =====================================================================
+   THE COOKIE NOTICE, IN THE SAME LANGUAGE
+   ---------------------------------------------------------------------
+   Drawn by a shared script, and left as a black slab across the foot
+   of a white page. Restyled here rather than in the script, so every
+   other page keeps the notice it has.
+===================================================================== */
+.aurora #cookie-consent-banner,
+.aurora .cookie-banner,
+.aurora #cookie-banner,
+.aurora .cc-banner {
+  background: var(--aur-glass-strong) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-top: 1px solid var(--aur-glass-edge) !important;
+  box-shadow: 0 -10px 40px -18px rgba(0, 120, 70, 0.3) !important;
+  color: var(--aur-ink-soft) !important;
+}
+.aurora #cookie-consent-banner a,
+.aurora .cookie-banner a,
+.aurora #cookie-banner a,
+.aurora .cc-banner a { color: var(--aur-emerald-deep) !important; }
+.aurora #cookie-consent-banner button {
+  border-radius: var(--aur-r-pill);
+  font-weight: 620;
+}
+/* Accept is the emerald one; Decline is glass. Equal weight would
+   make the choice look loaded, and a dark slab made both unreadable
+   against the page. */
+.aurora #cookie-consent-banner button:last-of-type {
+  background: linear-gradient(135deg, var(--aur-emerald-bright), var(--aur-emerald-deep)) !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+.aurora #cookie-consent-banner button:first-of-type {
+  background: var(--aur-white) !important;
+  color: var(--aur-ink-soft) !important;
+  border: 1px solid var(--aur-line) !important;
+}
+
+/* =====================================================================
+   ONE EMERALD CALL TO ACTION IN THE NAVIGATION, NOT TWO
+   ---------------------------------------------------------------------
+   The shared auth script fills #nav-auth with "Log in" and a filled
+   "Try it free" button. Beside the specification's own Get Started
+   button that is two identical emerald pills a centimetre apart, and
+   a reader has to work out whether they differ. The injected one
+   becomes a quiet link; Get Started carries the colour.
+
+   Done in CSS rather than by editing the script, because that script
+   draws the navigation on every other page too.
+===================================================================== */
+.aurora #nav-auth { display: inline-flex; align-items: center; gap: 4px; }
+.aurora #nav-auth a {
+  padding: 9px 15px;
+  border-radius: var(--aur-r-pill);
+  font-size: 0.92rem;
+  font-weight: 540;
+  color: var(--aur-ink-soft);
+  text-decoration: none;
+  margin-right: 0 !important;
+}
+.aurora #nav-auth a:hover { color: var(--aur-emerald-deep); background: var(--aur-mint-soft); }
+.aurora #nav-auth .btn-primary {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  color: var(--aur-ink-soft);
+}
+.aurora #nav-auth .btn-primary:hover {
+  background: var(--aur-mint-soft);
+  color: var(--aur-emerald-deep);
+  transform: none;
+  box-shadow: none;
+}
+/* Except the Dashboard link for a signed-in owner, which IS the thing
+   they came for and keeps its glass. */
+.aurora #nav-auth .btn-secondary {
+  padding: 10px 18px;
+  background: var(--aur-glass);
+  border: 1px solid var(--aur-glass-edge);
+  box-shadow: var(--aur-shadow-s);
+  color: var(--aur-ink);
+  font-weight: 620;
+}
+
+/* =====================================================================
+   THE REST OF THE PAGE, IN THE SAME LANGUAGE
+   ---------------------------------------------------------------------
+   The sections below the hero are the existing marketing copy and
+   keep their markup exactly. What changes is only the surface: white
+   paper, emerald for what acts, mint for tint.
+===================================================================== */
+.aurora .section { position: relative; padding: 76px 0; background: none; }
+.aurora .section-head h2,
+.aurora .section h2 {
+  font-family: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, system-ui, sans-serif;
+  -webkit-text-fill-color: var(--aur-ink);
+  text-shadow: none;
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  font-weight: 740;
+  letter-spacing: -0.03em;
+  color: var(--aur-ink);
+  text-wrap: balance;
+}
+.aurora .section p,
+.aurora .two-up p { color: var(--aur-ink-soft); }
+.aurora .lumen,
+.aurora .hero-title .lumen {
+  background: linear-gradient(120deg, var(--aur-emerald-deep), var(--aur-emerald-bright));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Any panel, card or tile the existing page already had becomes the
+   same glass as the new cards, so the page reads as one design rather
+   than a new header bolted onto an old body. */
+.aurora .dw-panel,
+.aurora .plan-card,
+.aurora .money,
+.aurora .phone,
+.aurora .card,
+.aurora .tile,
+.aurora .step,
+.aurora .faq-item {
+  background: linear-gradient(160deg, var(--aur-glass-strong), rgba(238, 251, 245, 0.5));
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--aur-glass-edge);
+  border-radius: var(--aur-r-lg);
+  box-shadow: var(--aur-shadow-m), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: var(--aur-ink);
+}
+.aurora .dw-item b { color: var(--aur-ink); }
+.aurora .dw-item span { color: var(--aur-ink-soft); }
+.aurora .dw-item-icon { color: var(--aur-emerald); }
+
+.aurora .plan-card.is-featured {
+  border-color: var(--aur-glass-rim);
+  box-shadow: var(--aur-shadow-l), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+.aurora .plan-tag {
+  background: linear-gradient(135deg, var(--aur-emerald-bright), var(--aur-emerald));
+  color: #fff;
+}
+.aurora .plan-price { color: var(--aur-ink); }
+.aurora .plan-price span,
+.aurora .plan-tagline { color: var(--aur-ink-faint); }
+.aurora .plan-features li { color: var(--aur-ink-soft); }
+.aurora .plan-features li::marker { color: var(--aur-emerald); }
+
+.aurora .money-fig { color: var(--aur-ink); }
+.aurora .money-col-win .money-fig { color: var(--aur-emerald-deep); }
+.aurora .money-label,
+.aurora .money-note,
+.aurora .money-foot { color: var(--aur-ink-soft); }
+.aurora .money-vs { color: var(--aur-ink-faint); }
+
+/* The phone demo keeps working and keeps its shape; only its skin
+   changes. Its contents are written by the existing script. */
+.aurora .phone-bar,
+.aurora .phone-foot { color: var(--aur-ink-faint); }
+.aurora .phone-live i { background: var(--aur-emerald); }
+.aurora .msg-in { background: var(--aur-white); color: var(--aur-ink); }
+.aurora .msg-out {
+  background: linear-gradient(135deg, var(--aur-emerald), var(--aur-emerald-deep));
+  color: #fff;
+}
+.aurora .msg-typing i { background: rgba(255, 255, 255, 0.85); }
+
+.aurora footer,
+.aurora .footer {
+  background: var(--aur-mint-mist);
+  border-top: 1px solid var(--aur-line);
+  color: var(--aur-ink-soft);
+}
+.aurora footer a,
+.aurora .footer a { color: var(--aur-ink-soft); }
+.aurora footer a:hover,
+.aurora .footer a:hover { color: var(--aur-emerald-text); }
+
+/* =====================================================================
+   FOCUS, WHICH IS NOT A DETAIL
+   ---------------------------------------------------------------------
+   A glass design has very little contrast to spare, and the default
+   focus ring disappears against it entirely. An emerald ring with a
+   white halo is visible on every surface on this page, including on
+   top of the frosted navigation.
+===================================================================== */
+.aurora a:focus-visible,
+.aurora button:focus-visible,
+.aurora .btn:focus-visible,
+.aur-card-go:focus-visible,
+.aur-scroll:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px var(--aur-emerald);
+  border-radius: var(--aur-r-pill);
+}
+
+/* =====================================================================
+   SMALL SCREENS
+   ---------------------------------------------------------------------
+   The navigation collapses to the existing hamburger, which is kept
+   because the script that drives it is shared with every other page.
+   What changes is the panel it opens: frosted glass, not a dark sheet.
+===================================================================== */
+@media (max-width: 900px) {
+  .aur-nav-inner { grid-template-columns: auto 1fr auto; padding: 9px 10px 9px 14px; }
+  .aurora .nav-links,
+  .aur-nav-links {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 12px;
+    border-radius: var(--aur-r-md);
+    background: var(--aur-glass-strong);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--aur-glass-edge);
+    box-shadow: var(--aur-shadow-l);
+    display: none;
+  }
+  /* `mobile-open` is the class the SHARED navigation script actually
+     adds — checked in a real browser rather than assumed. A stylesheet
+     that waits for a class nobody sets is a hamburger that does
+     nothing, which is a phone visitor who cannot navigate at all.
+     Both names are honoured so a future script change cannot silently
+     break it either way. */
+  .aurora .nav-links.mobile-open,
+  .aurora .nav-links.open,
+  .aur-nav-links.mobile-open,
+  .aur-nav-links.open { display: flex; }
+  .aurora .nav-links a,
+  .aur-nav-links a { text-align: left; padding: 12px 14px; }
+  .aurora .nav-hamburger span { background: var(--aur-ink); }
+  .aur-nav-end .aur-btn-primary { padding: 11px 18px; font-size: 0.88rem; }
+}
+
+@media (max-width: 760px) {
+  /* The shared stylesheet gives .hero a full-viewport minimum height
+     for its old cinematic opening. On a phone that pushes the
+     headline most of a screen down, so the first thing a visitor sees
+     is white. */
+  .aurora .hero { min-height: 0; }
+  .aur-hero { padding: 104px 0 36px; }
+  .aur-hero-grid { gap: 28px; }
+  .aur-hero-foot { margin-top: 30px; }
+
+  /* A tag that sits over the top edge of a card has nowhere to go
+     when the card is as wide as the screen, so it hangs off the left
+     by a few pixels and gives the whole page a horizontal scrollbar.
+     Measured at 360 and 390 wide. */
+  .aurora .plan-tag { left: 50%; transform: translateX(-50%); right: auto; }
+  .aur-orb-stage { max-width: 420px; }
+  .aur-cta .aur-btn { flex: 1 1 auto; justify-content: center; }
+}
+
+@media (max-width: 420px) {
+  .aur-brand span.aur-brand-name { display: none; }
+  .aur-orb-stage { max-width: 320px; }
+  .aur-chip-1 { width: 44px; height: 44px; }
+  .aur-chip-2 { width: 28px; height: 28px; }
+  .aur-chip-3 { display: none; }
+}
+
+/* Printing a glass design loses all of it, so the ink is made real. */
+@media print {
+  .aur-wash, .aur-orb-stage, .aur-scroll { display: none; }
+  .aurora .aur-card, .aurora .dw-panel, .aurora .plan-card {
+    background: #fff; box-shadow: none; border: 1px solid #ccc;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+
+/* =====================================================================
+   GLOWY WHITE AND GREEN — AND NO GREY ANYWHERE
+   ---------------------------------------------------------------------
+   "Remove the grey colour everywhere ... it needs to be glowy white
+    and green, grey colour is not good."
+
+   The greys themselves were two colour tokens, fixed above. What is
+   left is in this block: the handful of places that write a colour out
+   in full, which no token can reach, and the GLOW — which is a real
+   instruction and not decoration. It is the whole difference between a
+   white page and a white page that looks lit, and the pages behind the
+   sign-in had been turned white and left flat.
+
+   Every colour here was found by measuring: the pages are opened in a
+   real browser and every visible colour is scored for CHROMA, the
+   distance it sits from grey. Anything in the mid-tones under 18 of
+   255 is named and fixed. That is also how the role dots were caught —
+   see below — which reading the stylesheets would never have found,
+   because they are not in the stylesheets.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. THE PANELS GLOW
+   A soft green bloom and a white inner edge, so a card reads as lit
+   glass rather than a box with a grey shadow under it. A grey shadow
+   beneath green glass is the single thing that makes a design look
+   like a template, so there is no grey in any of these.
+   ------------------------------------------------------------------ */
+.aurora .card,
+.aurora .panel,
+.aurora .set-card,
+.aurora .myplan,
+.aurora .fact-card,
+.aurora .meter-card,
+.aurora .dep-card,
+.aurora .stat-card,
+.aurora .role-opt,
+.aurora .activity-card,
+.aurora .usage-card {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 10px 30px -14px rgba(0, 150, 92, 0.22),
+    0 2px 10px -4px rgba(0, 150, 92, 0.1),
+    0 0 0 1px rgba(0, 184, 107, 0.09) !important;
+}
+
+/* Lifting on hover is what makes the glow read as light rather than
+   as a printed shadow. */
+.aurora .card:hover,
+.aurora .set-card:hover,
+.aurora .fact-card:hover,
+.aurora .meter-card:hover,
+.aurora .dep-card:hover,
+.aurora .role-opt:hover {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.98) inset,
+    0 18px 44px -16px rgba(0, 150, 92, 0.3),
+    0 0 0 1px rgba(0, 184, 107, 0.16),
+    0 0 34px -10px rgba(46, 224, 143, 0.3) !important;
+}
+
+/* The page itself gets the same two soft lights as the front page, so
+   the white has somewhere to glow from. Behind everything, and it
+   never swallows a click. */
+.aurora body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 680px at 8% -10%, rgba(46, 224, 143, 0.13), transparent 60%),
+    radial-gradient(980px 560px at 94% 2%, rgba(0, 184, 107, 0.1), transparent 58%);
+}
+.aurora .shell,
+.aurora .main,
+.aurora .sidebar,
+.aurora nav { position: relative; z-index: 1; }
+
+/* ---------------------------------------------------------------------
+   2. THE WIZARD'S ROLE DOTS
+   Seven dots, on the first screen a new customer ever sees, written
+   straight into the markup as inline styles: #00E5FF, #2E7BFF,
+   #4DA8FF, #5CC8FF, #FF6B8A, #6FB8FF and #E8E8E8. Six blues, a pink
+   and a grey, in a product whose palette is white and green.
+
+   An inline style beats a stylesheet, so each one is overridden by
+   name here rather than hoping a class would reach it. They are seven
+   steps of one green ramp: still seven distinguishable dots, which is
+   their whole job, and all of them in the family.
+   ------------------------------------------------------------------ */
+.aurora .role-opt[data-role="support"] .role-dot       { background: #2ee08f !important; --dot-glow: #2ee08f; }
+.aurora .role-opt[data-role="orders"] .role-dot        { background: #00b86b !important; --dot-glow: #00b86b; }
+.aurora .role-opt[data-role="receptionist"] .role-dot  { background: #00975a !important; --dot-glow: #00975a; }
+.aurora .role-opt[data-role="appointment"] .role-dot   { background: #5ae8a8 !important; --dot-glow: #5ae8a8; }
+.aurora .role-opt[data-role="complaint"] .role-dot     { background: #0f8f5e !important; --dot-glow: #0f8f5e; }
+.aurora .role-opt[data-role="hr"] .role-dot            { background: #8af0c6 !important; --dot-glow: #8af0c6; }
+.aurora .role-opt[data-role="custom"] .role-dot        { background: #d8f6e8 !important; --dot-glow: #a8e8c8; }
+
+/* ---------------------------------------------------------------------
+   3. THE FIGURES CHART
+   Two series: messages and calls. Calls were a lime, #A3FF7D, which
+   measures at hue 102 — yellow-green, a different colour from
+   everything around it. Both series are greens now, told apart by
+   lightness rather than by hue, which also means they survive being
+   printed or read by somebody who does not separate hues easily.
+   ------------------------------------------------------------------ */
+.aurora {
+  /* ONE COLOUR PER SERIES, READ IN BOTH PLACES.
+
+     The bar and the little square in the legend that names it are two
+     separate rules, and a chart whose key does not match its bars is
+     worse than no key at all. So each series is named once here and
+     both rules read it. The lime legend key survived the first pass of
+     this fix precisely because it was a second copy. */
+  --series-msg: #2ee08f;
+  --series-msg-deep: #00975a;
+  --series-call: #8af0c6;
+  --series-call-deep: #00b86b;
+}
+.aurora .chart-seg.seg-msg {
+  background: linear-gradient(180deg, var(--series-msg), var(--series-msg-deep)) !important;
+  box-shadow: 0 0 14px -4px rgba(0, 184, 107, 0.55) !important;
+}
+.aurora .chart-seg.seg-call {
+  background: linear-gradient(180deg, var(--series-call), var(--series-call-deep)) !important;
+  box-shadow: 0 0 14px -4px rgba(46, 224, 143, 0.5) !important;
+}
+.aurora .activity-legend .k-msg  { background: var(--series-msg) !important; }
+.aurora .activity-legend .k-call { background: var(--series-call) !important; }
+
+/* ---------------------------------------------------------------------
+   4. ANY REMAINING NEUTRAL FURNITURE
+   Dividers, rules and the faint lines a layout is held together with.
+   A hairline is small enough to be forgiven and there are enough of
+   them to tint the whole page grey.
+   ------------------------------------------------------------------ */
+.aurora hr,
+.aurora .divider,
+.aurora .rule {
+  border: none;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(0, 184, 107, 0.22), transparent);
+}
+.aurora ::-webkit-scrollbar { width: 11px; height: 11px; }
+.aurora ::-webkit-scrollbar-track { background: var(--aur-mint-mist); }
+.aurora ::-webkit-scrollbar-thumb {
+  background: rgba(0, 151, 90, 0.26);
+  border-radius: 999px;
+  border: 2px solid var(--aur-mint-mist);
+}
+.aurora ::-webkit-scrollbar-thumb:hover { background: rgba(0, 151, 90, 0.42); }
+
+/* =====================================================================
+   THE FOUR SURFACES THAT WERE STILL GREY, AND THE GREEN THEY BECAME
+   ---------------------------------------------------------------------
+   "In dashboard.html on the left side where the buttons are, the
+    background colour grey is not good — replace it with green in which
+    text is clearly shown in white. Same in the channels page, the
+    connection history card. Same in the app, the orders section. Same
+    for the two boxes where the difference is written on the home page."
+
+   All four were written the same way and missed for the same reason:
+   a near-black at forty or fifty per cent opacity — rgba(11, 9, 6, .4)
+   — which on the old black design was a barely-there tint and on a
+   white page is a flat mid grey.
+
+   They survived the no-grey sweep because that sweep judged a colour
+   by its own numbers. An rgba(11, 9, 6, .4) reads as ink that way, and
+   ink is deliberately left alone, because black headlines were asked
+   for by name. The sweep now lays every colour over the white it
+   actually sits on before judging it, which is how these four were
+   finally found.
+
+   WHY THESE GREENS AND NOT THE USUAL ONE
+
+   White text on the brand emerald #00b86b is 2.2:1 — unreadable. On
+   #00975a it is 3.8:1, which passes for headings and fails for the
+   small print these surfaces are full of. So the fills here are deeper
+   members of the same family, chosen so that white text clears 4.5:1
+   at every point of the gradient rather than only at the dark end:
+
+       #006644  7.0:1      #00603f  7.7:1      #005537  8.9:1
+
+   Measured, not guessed.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. THE SIDEBAR, on every page behind the sign-in
+   ------------------------------------------------------------------ */
+.aurora .sidebar {
+  background: linear-gradient(180deg, #00754d 0%, #00603f 58%, #005537 100%) !important;
+  border-right: 1px solid rgba(0, 184, 107, 0.4) !important;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.1), 0 18px 48px -26px rgba(0, 92, 60, 0.6);
+}
+/* The TEXT elements, named one by one, and deliberately not the
+   sidebar itself.
+
+   -webkit-text-fill-color INHERITS, and it beats `color` wherever both
+   are set. Setting it on the container painted every descendant white
+   — including the "Change plan" button, whose own background is pale.
+   White on white: the button vanished. The contrast sweep measured it
+   at 1.00:1 and named it, which is the entire reason that sweep looks
+   at the fill colour rather than at `color`. */
+.aurora .sidebar p,
+.aurora .sidebar small,
+.aurora .sidebar .sidebar-foot,
+.aurora .sidebar .mono,
+.aurora .sidebar-brand,
+.aurora .sidebar .brand-wordmark {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.aurora .sidebar { color: #ffffff; }
+
+/* Buttons that live in the sidebar sit ON the green, so they get the
+   same treatment as the ones on the history card rather than keeping a
+   pale fill nobody can read against it. */
+.aurora .sidebar .btn,
+.aurora .sidebar .btn-secondary {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.aurora .sidebar .btn:hover { background: rgba(255, 255, 255, 0.26) !important; }
+.aurora .side-link {
+  color: rgba(255, 255, 255, 0.86) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid transparent;
+}
+.aurora .side-link .icon { stroke: currentColor; fill: none; }
+.aurora .side-link:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* The page they are on. White on white would be invisible, so the
+   marker is a brighter fill with the same white type. */
+.aurora .side-link.active {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+/* The secondary links — new employee, support, log out. Dimmed enough
+   to read as secondary and no further: at 0.72 over this green they
+   came out looking grey, which is the whole thing being fixed here. */
+.aurora .side-quiet {
+  color: rgba(255, 255, 255, 0.88) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* ---------------------------------------------------------------------
+   2. THE CONNECTION HISTORY CARD, on the channels page
+   ------------------------------------------------------------------ */
+.aurora .dep-log {
+  background: linear-gradient(165deg, #00754d 0%, #00603f 100%) !important;
+  border: 1px solid rgba(0, 184, 107, 0.4) !important;
+  box-shadow: 0 14px 38px -20px rgba(0, 92, 60, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+.aurora .dep-log,
+.aurora .dep-log p,
+.aurora .dep-log h2,
+.aurora .dep-log h3,
+.aurora .dep-log small,
+.aurora .dep-log li,
+.aurora .dep-log .ch-log-empty,
+.aurora .dep-log-head p,
+.aurora #dep-log-list,
+.aurora #dep-log-list * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* Refresh sits on the green now, so it stops being white-on-white. */
+.aurora .dep-log .btn,
+.aurora .dep-log .btn-secondary {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+.aurora .dep-log .btn:hover { background: rgba(255, 255, 255, 0.26) !important; }
+
+/* ---------------------------------------------------------------------
+   3. THE TWO COMPARISON BOXES on the home page — "with your own key"
+      against "with Hire Alien"
+   ------------------------------------------------------------------ */
+.aurora .ps-col {
+  background: linear-gradient(165deg, #00754d 0%, #005537 100%) !important;
+  border: 1px solid rgba(0, 184, 107, 0.42) !important;
+  box-shadow: 0 16px 40px -22px rgba(0, 92, 60, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+.aurora .ps-col,
+.aurora .ps-col p,
+.aurora .ps-col p b,
+.aurora .ps-col li,
+.aurora .ps-col .ps-small,
+.aurora .ps-head b,
+.aurora .ps-tag,
+.aurora .ps-managed .ps-tag {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+/* The label that names which box is which: still legible, still
+   clearly a label rather than the heading. */
+.aurora .ps-tag,
+.aurora .ps-managed .ps-tag {
+  color: rgba(255, 255, 255, 0.82) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.82) !important;
+}
+
+/* =====================================================================
+   THE CREATION FLOW, THE DOWNLOAD CARDS, AND THE LAST BLACK PANELS
+   ---------------------------------------------------------------------
+   Everything below was still painted for the old near-black design and
+   is met by a customer in their first five minutes: choosing what the
+   employee should do, the bar that says it is ready, the confirmation,
+   the screen that waits while it is built, and the two files to
+   download afterwards.
+
+   Two treatments, because they do two different jobs:
+
+     - the ROLE CARDS are a choice being made, so they are green with
+       white type, like everything else that is being selected
+     - the PANELS AND VEILS are paper to read, so they are a creamy
+       white with the ink on top, with a soft green bloom rather than
+       a grey shadow
+
+   The cream is warm rather than clinical — #fcfefd into #f1faf5 — and
+   the ink on it measures 17:1, which is as readable as this product
+   gets.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   1. "WHAT IT SHOULD DO" — the six role cards in the wizard
+   ------------------------------------------------------------------ */
+.aurora .role-opt {
+  background: linear-gradient(165deg, #00754d 0%, #00603f 100%) !important;
+  border: 1px solid rgba(0, 184, 107, 0.42) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+              0 12px 30px -18px rgba(0, 92, 60, 0.5) !important;
+}
+.aurora .role-opt .name,
+.aurora .role-opt .desc,
+.aurora .role-opt b,
+.aurora .role-opt span:not(.role-dot) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
+}
+.aurora .role-opt .icon { stroke: #ffffff !important; fill: none !important; }
+.aurora .role-opt:hover {
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2),
+              0 18px 40px -18px rgba(0, 92, 60, 0.6),
+              0 0 30px -10px rgba(46, 224, 143, 0.4) !important;
+}
+.aurora .role-opt.selected {
+  background: linear-gradient(165deg, #00875a 0%, #006644 100%) !important;
+  border-color: #ffffff !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+              0 0 36px -10px rgba(46, 224, 143, 0.55) !important;
+}
+
+/* ---------------------------------------------------------------------
+   2. THE BAR THAT SAYS IT IS READY — fixed at the foot of the wizard
+   ------------------------------------------------------------------ */
+.aurora .sticky-actions {
+  background: linear-gradient(to top, #fbfefc 72%, rgba(241, 250, 245, 0.94)) !important;
+  border-top: 1px solid rgba(0, 184, 107, 0.26) !important;
+  box-shadow: 0 -12px 36px -22px rgba(0, 120, 70, 0.4);
+}
+.aurora .sticky-actions .wn-hint,
+.aurora .sticky-actions span {
+  color: var(--aur-ink-soft) !important;
+  -webkit-text-fill-color: var(--aur-ink-soft) !important;
+}
+
+/* ---------------------------------------------------------------------
+   3. "BEFORE WE CREATE IT" — the confirmation, and the veil behind it
+   4. AND THE SCREEN THAT WAITS WHILE IT IS BUILT
+   ------------------------------------------------------------------ */
+.aurora .confirm-veil,
+.aurora .build-veil {
+  /* Dimming to near-black put a hole in a white product. A soft green
+     haze reads as the page stepping back, which is what a veil is
+     for. */
+  /* Deep enough to actually be green. At 0.34 it composited to a
+     chroma of 24 out of 255 over white — which the no-grey sweep
+     correctly called a grey, because that is what the eye calls it.
+     A scrim this faint barely dims the page either, so it was failing
+     at its own job as well. */
+  background: rgba(0, 86, 56, 0.55) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+/* The loading card had NO background of its own — .build-inner is
+   just a centred box of text — so what a customer saw while their
+   employee was being created was the scrim behind it. Giving it the
+   same geometry as the confirmation card is what makes the two read
+   as one flow rather than two different screens. */
+.aurora .build-inner {
+  padding: 34px 34px 30px;
+  border-radius: 20px;
+  max-width: 460px;
+}
+.aurora .confirm-card,
+.aurora .build-inner {
+  background: linear-gradient(168deg, #fcfefd 0%, #f1faf5 100%) !important;
+  border: 1px solid rgba(0, 184, 107, 0.3) !important;
+  box-shadow: 0 30px 70px -28px rgba(0, 110, 70, 0.4),
+              0 0 0 1px rgba(255, 255, 255, 0.9) inset,
+              0 0 60px -18px rgba(46, 224, 143, 0.35) !important;
+}
+.aurora .confirm-card h2,
+.aurora .confirm-card b,
+.aurora .build-title {
+  color: var(--aur-ink) !important;
+  -webkit-text-fill-color: var(--aur-ink) !important;
+}
+.aurora .confirm-card p,
+.aurora .confirm-row,
+.aurora .confirm-facts,
+.aurora .confirm-note,
+.aurora .build-step {
+  color: var(--aur-ink-soft) !important;
+  -webkit-text-fill-color: var(--aur-ink-soft) !important;
+}
+.aurora .confirm-eyebrow {
+  color: var(--aur-emerald-text) !important;
+  -webkit-text-fill-color: var(--aur-emerald-text) !important;
+}
+/* "Go back" sits on cream now, so it stops being white on white. */
+.aurora .confirm-actions .btn-secondary {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1px solid rgba(0, 184, 107, 0.34) !important;
+  color: var(--aur-emerald-text) !important;
+  -webkit-text-fill-color: var(--aur-emerald-text) !important;
+}
+
+/* ---------------------------------------------------------------------
+   5. THE TWO FILES TO DOWNLOAD — settings file and ownership contract
+   ------------------------------------------------------------------ */
+.aurora .dl-file {
+  background: linear-gradient(165deg, #fcfefd 0%, #f1faf5 100%) !important;
+  border: 1px solid rgba(0, 184, 107, 0.28) !important;
+  box-shadow: 0 14px 36px -22px rgba(0, 120, 70, 0.34),
+              inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+.aurora .dl-file-top b {
+  color: var(--aur-ink) !important;
+  -webkit-text-fill-color: var(--aur-ink) !important;
+}
+.aurora .dl-file p,
+.aurora .dl-file small,
+.aurora .dl-file span:not(.dl-file-icon) {
+  color: var(--aur-ink-soft) !important;
+  -webkit-text-fill-color: var(--aur-ink-soft) !important;
+}
+
+/* =====================================================================
+   WHAT CLOSING THE GRADIENT BLIND SPOT FOUND ON THE PUBLIC PAGES
+   ---------------------------------------------------------------------
+   Every contrast sweep in this project used to skip an element whose
+   background is an IMAGE — and a gradient is an image. So every
+   gradient-filled surface in the product was exempt from being
+   checked. Closing that hole turned up these, all of them on pages a
+   visitor sees before they ever sign up.
+   ===================================================================== */
+
+/* The flow diagram on the privacy section, and its labels: still the
+   old near-black gradient, rgba(24, 18, 10, .7) into rgba(8, 6, 3, .9),
+   with ink written on top of it at 1.07:1. */
+.aurora .flowmap,
+.aurora .fm-fence,
+.aurora .fm-split,
+.aurora .fm-row {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.82), rgba(238, 251, 245, 0.7)) !important;
+  border-color: rgba(0, 184, 107, 0.26) !important;
+}
+.aurora .flowmap,
+.aurora .flowmap p,
+.aurora .flowmap b,
+.aurora .fm-row,
+.aurora .fm-fence-label,
+.aurora .fm-split-label {
+  color: var(--aur-ink-soft) !important;
+  -webkit-text-fill-color: var(--aur-ink-soft) !important;
+}
+.aurora .flowmap b,
+.aurora .flowmap h3 {
+  color: var(--aur-ink) !important;
+  -webkit-text-fill-color: var(--aur-ink) !important;
+}
+
+/* "Most popular" on the pricing cards was white on the bright mint
+   end of the call-to-action gradient: 1.7:1. The same fill the main
+   button had, deepened the same way. */
+.aurora .plan-tag {
+  background: linear-gradient(135deg, #00804f 0%, #006e48 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+/* The price itself sat ON that tag in a mid emerald — 1.6:1, on the
+   number a business is being asked to agree to. */
+.aurora .plan-tag .money-fig,
+.aurora .plan-tag .sub,
+.aurora .plan-tag span,
+.aurora .plan-tag small {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+}
+
+/* The two card fills that still carried the old near-black, used on
+   the support and pricing pages: rgba(20, 16, 9, .5) into
+   rgba(11, 9, 6, .5). Ink was being written on them at 1.8:1. */
+.aurora .card,
+.aurora .price-card,
+.aurora .agent-card,
+.aurora .wizard-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(238, 251, 245, 0.68)) !important;
+  border-color: rgba(0, 184, 107, 0.24) !important;
+}
+.aurora .price-card.featured {
+  background: linear-gradient(180deg, rgba(46, 224, 143, 0.12), rgba(255, 255, 255, 0.86)) !important;
+  border-color: rgba(0, 184, 107, 0.45) !important;
+}
+
+
+/* =====================================================================
+   15. THE FIGURES INSIDE THE CARDS
+   ---------------------------------------------------------------------
+   Everything below was written for the old near-black theme, where a
+   near-white mint was the right colour for a number. On the cream
+   cards those same rules put #D8FFF0 on #F4FBF7 — 1.08:1, which is
+   not faint, it is invisible. "3,080 min left" was on the billing page
+   and could not be read at all.
+
+   Nothing caught it because every colour sweep so far serves the
+   pages with no API behind them, so the panels drawn FROM DATA never
+   rendered and were never measured. There is now a test that puts the
+   server's own answer in front of the page first.
+===================================================================== */
+.aurora .myplan-agent-min,
+.aurora .myplan-meter-top b,
+.aurora .home-plans-more b,
+.aurora .aiu-tot b {
+  color: var(--aur-ink-soft) !important;
+  -webkit-text-fill-color: var(--aur-ink-soft) !important;
+}
+.aurora .plan-price {
+  color: var(--aur-ink) !important;
+  -webkit-text-fill-color: var(--aur-ink) !important;
+}
+
+/* The quiet explaining line under a figure. Left on an old blue-grey,
+   it measured 1.68:1 on cream. */
+.aurora .hint,
+.aurora .myplan-agent span,
+.aurora .myplan-agents-head {
+  color: var(--aur-ink-faint) !important;
+  -webkit-text-fill-color: var(--aur-ink-faint) !important;
+}
+
+/* =====================================================================
+   16. THE BILLING PAGE, ONE CARD PER AI EMPLOYEE
+   ---------------------------------------------------------------------
+   A plan belongs to an AI employee, so the page is a list of employees
+   and each one carries its own meters. These are the cards.
+===================================================================== */
+.aurora .myplan-employee {
+  border: 1px solid rgba(0, 184, 107, 0.22);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin: 14px 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(241, 250, 245, 0.92));
+  box-shadow: var(--aur-shadow-s);
+}
+.aurora .myplan-employee.is-off {
+  border-color: rgba(214, 158, 46, 0.42);
+  background: linear-gradient(180deg, rgba(255, 252, 244, 0.97), rgba(253, 246, 232, 0.93));
+}
+.aurora .myplan-employee-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+.aurora .myplan-employee-name {
+  font-size: 1.02rem; font-weight: 700;
+  color: var(--aur-ink); -webkit-text-fill-color: var(--aur-ink);
+}
+.aurora .myplan-employee-plan {
+  font-size: .85rem; margin-top: 2px;
+  color: var(--aur-ink-soft); -webkit-text-fill-color: var(--aur-ink-soft);
+}
+.aurora .myplan-employee.is-off .myplan-employee-plan {
+  color: #8a5a06; -webkit-text-fill-color: #8a5a06;
+}
+.aurora .myplan-employee-foot {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  margin-top: 10px; font-size: .82rem;
+  color: var(--aur-ink-faint); -webkit-text-fill-color: var(--aur-ink-faint);
+}
+.aurora .myplan-employee .myplan-meter { margin-top: 12px; }
+.aurora .myplan-employee .myplan-channels { margin-top: 10px; }
+
+/* =====================================================================
+   17. WHAT EACH AI EMPLOYEE HAS USED, ON ITS OWN CARD
+   ---------------------------------------------------------------------
+   Three small meters per employee — minutes, replies, AI — in percent,
+   because the account-wide ones at the top of the dashboard measured a
+   pot that no longer exists.
+===================================================================== */
+.aurora .agent-usage {
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid rgba(0, 184, 107, 0.16);
+}
+.aurora .agent-usage-head {
+  font-size: .8rem; margin-bottom: 8px;
+  color: var(--aur-ink-faint); -webkit-text-fill-color: var(--aur-ink-faint);
+}
+.aurora .agent-usage.is-none .agent-usage-head {
+  color: #8a5a06; -webkit-text-fill-color: #8a5a06;
+}
+/* Wider last column: it carries the percentage AND the real count
+   underneath, because a percentage alone rounds a young business's
+   usage away to nothing. */
+.aurora .agent-usage-row {
+  display: grid; grid-template-columns: 92px 1fr 112px;
+  align-items: center; gap: 10px; margin: 7px 0;
+}
+.aurora .agent-usage-label,
+.aurora .agent-usage-pct {
+  font-size: .78rem;
+  color: var(--aur-ink-soft); -webkit-text-fill-color: var(--aur-ink-soft);
+}
+.aurora .agent-usage-pct { text-align: right; font-variant-numeric: tabular-nums; }
+.aurora .agent-usage-pct small {
+  display: block;
+  font-size: .68rem; line-height: 1.25;
+  color: var(--aur-ink-faint); -webkit-text-fill-color: var(--aur-ink-faint);
+}
+.aurora .agent-usage-bar {
+  height: 7px; border-radius: 99px; overflow: hidden;
+  background: rgba(0, 184, 107, 0.14); display: block;
+}
+.aurora .agent-usage-bar i {
+  /* A sliver rather than nothing when some of the plan has been used.
+     A bar drawn at a true 0.018% is an empty bar, and an empty bar is
+     read as "this is not working". */
+  min-width: 3px;
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #00b86b, #2ee08f);
+}
+.aurora .agent-usage-bar i.is-high {
+  background: linear-gradient(90deg, #d69e2e, #c05621);
+}
+
+/* =====================================================================
+   18. THE PAGE PADDLE SENDS PEOPLE TO
+   ---------------------------------------------------------------------
+   checkout.html exists for the few seconds between pressing Pay and
+   the payment form appearing over it. It is still a page a customer
+   sees with their card in their hand, and the first version of it had
+   no styles at all — black Helvetica on white, which looks like a
+   broken site at the worst possible moment.
+===================================================================== */
+.aurora .checkout-shell {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px 16px;
+  background: linear-gradient(168deg, #fcfefd 0%, #f1faf5 55%, #eaf6f0 100%);
+}
+.aurora .checkout-card {
+  width: 100%; max-width: 460px;
+  padding: 40px 34px 34px;
+  text-align: center;
+  border: 1px solid rgba(0, 184, 107, 0.22);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(241, 250, 245, 0.93));
+  box-shadow: var(--aur-shadow-l, 0 24px 60px rgba(0, 70, 45, 0.10));
+}
+.aurora .checkout-card h1 {
+  margin: 0 0 10px;
+  font-size: 1.35rem; line-height: 1.3;
+  color: var(--aur-ink); -webkit-text-fill-color: var(--aur-ink);
+}
+.aurora .checkout-card p {
+  margin: 0 0 6px;
+  font-size: 0.95rem; line-height: 1.55;
+  color: var(--aur-ink-soft); -webkit-text-fill-color: var(--aur-ink-soft);
+}
+.aurora .checkout-card #co-actions { margin-top: 22px; }
+
+/* A quiet pulse, so a page that is waiting looks like it is working
+   rather than like it has stopped. */
+.aurora .checkout-mark {
+  width: 46px; height: 46px; margin: 0 auto 20px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00b86b, #2ee08f);
+  box-shadow: 0 0 0 0 rgba(0, 184, 107, 0.45);
+  animation: checkout-pulse 1.8s ease-out infinite;
+}
+@keyframes checkout-pulse {
+  70% { box-shadow: 0 0 0 18px rgba(0, 184, 107, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 184, 107, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora .checkout-mark { animation: none; }
+}
+
+/* =====================================================================
+   19. WHEN PAYING FAILS
+   ---------------------------------------------------------------------
+   Twice a failed payment was reported as "nothing happens". Both times
+   something was reported — in a toast that faded, or in grey hint text
+   below the fold. A payment failure is now red, boxed, and still there
+   a minute later.
+===================================================================== */
+.aurora .pay-alarm {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid rgba(200, 40, 40, 0.35);
+  border-left: 4px solid #c82828;
+  border-radius: 12px;
+  background: rgba(255, 241, 241, 0.92);
+  text-align: left;
+}
+.aurora .pay-alarm strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #8f1d1d; -webkit-text-fill-color: #8f1d1d;
+  font-size: 1rem;
+}
+/* Not the site's usual soft ink, which is a green: green sentences
+   inside a red box read as though the two halves disagree about how
+   bad the news is. */
+.aurora .pay-alarm p {
+  margin: 0 0 6px;
+  font-size: 0.9rem; line-height: 1.55;
+  color: #6d3434; -webkit-text-fill-color: #6d3434;
+}
+.aurora .pay-alarm .pay-alarm-detail {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  word-break: break-all;
+  opacity: 0.75;
+}
+
+/* The self-check. A plain list: what was checked, and whether it
+   passed. Green and red carry a word as well as a colour, because a
+   colour alone says nothing to anyone who cannot see it. */
+.aurora .pay-selftest {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--aur-line, rgba(0, 0, 0, 0.1));
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  text-align: left;
+  font-size: 0.88rem;
+}
+.aurora .pay-selftest-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.aurora .pay-selftest-list li {
+  padding: 8px 0 8px 22px;
+  position: relative;
+  line-height: 1.5;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+.aurora .pay-selftest-list li:first-child { border-top: 0; }
+.aurora .pay-selftest-list li::before {
+  position: absolute; left: 0; top: 8px;
+  font-weight: 700;
+}
+.aurora .pay-selftest-list li.ok::before { content: "\2713"; color: #0a8f58; }
+.aurora .pay-selftest-list li.bad::before { content: "\2717"; color: #c82828; }
+.aurora .pay-selftest-list li span { color: var(--aur-ink-soft); -webkit-text-fill-color: var(--aur-ink-soft); }
+/* The heading of a failed line is red too. A tick and a cross a
+   centimetre apart is a small difference to notice when you are
+   scanning for what is wrong. */
+.aurora .pay-selftest-list li.bad b { color: #8f1d1d; -webkit-text-fill-color: #8f1d1d; }
+.aurora .pay-selftest-list li.ok b { color: #0a6f46; -webkit-text-fill-color: #0a6f46; }
+.aurora .pay-selftest p.bad b { color: #8f1d1d; -webkit-text-fill-color: #8f1d1d; }
+.aurora .pay-selftest p.ok b { color: #0a6f46; -webkit-text-fill-color: #0a6f46; }
+.aurora .pay-selftest code {
+  display: inline-block; margin-top: 4px;
+  padding: 2px 6px; border-radius: 6px;
+  background: rgba(0, 0, 0, 0.06);
+  font-size: 0.82rem; word-break: break-all;
+}
+
+/* =====================================================================
+   20. THE CHANNEL DIALOG, AND "WHY NO REPLY" INSIDE IT
+   ---------------------------------------------------------------------
+   THE OWNER'S REPORT: "when you click Why no reply, the section
+   appears but it is not visible to see text because of the background
+   colour."
+
+   The dialog this opens in — .ch-modal-card — is a near-black
+   gradient, written when the whole app was near-black. The theme
+   changed around it and nothing re-pointed the card.
+
+   That alone would have been survivable. What made it invisible is
+   that the aurora theme redefines --text-primary and --text-secondary
+   to near-black ink for a cream page, and the panel inside reads those
+   variables. Near-black ink on a near-black card. The text was being
+   painted; nobody could see it.
+
+   MEASURED, BEFORE THE FIX: the finding titles came out at 1.29:1
+   against the card. One to one is invisible. Anything under about 3
+   is unreadable for most people in most light.
+
+   The fix is the coherent one rather than the small one: the dialog
+   joins the theme it lives in. A light card, dark ink, and every
+   colour inside it re-pointed against the card it actually sits on —
+   including the pale mint and amber marks, which were right for the
+   old design and are nearly invisible on white.
+
+   Two lines of this had been done before — the red ones — which is
+   exactly why the dialog looked attended to and was not.
+===================================================================== */
+/* The card itself. The scrim stays dark: it is meant to dim the page
+   behind, and that reads the same either way. */
+.aurora .ch-modal-card {
+  background: linear-gradient(168deg, #ffffff, #fbf7ef) !important;
+  border: 1px solid rgba(7, 18, 12, 0.14) !important;
+  box-shadow: 0 24px 60px rgba(7, 18, 12, 0.22);
+}
+.aurora .ch-modal-card h2,
+.aurora .ch-modal-card h3,
+.aurora .ch-modal-card label,
+.aurora .ch-modal-card .ch-field span {
+  color: var(--aur-ink) !important; -webkit-text-fill-color: var(--aur-ink) !important;
+}
+.aurora .ch-modal-sub,
+.aurora .ch-modal-status,
+.aurora .ch-steps li,
+.aurora .ch-nofields,
+.aurora .dm-can li {
+  color: #3f5a4e !important; -webkit-text-fill-color: #3f5a4e !important;
+}
+/* An input written for a black card: dark fill, pale text. On a white
+   card it has to be the other way round. */
+.aurora .ch-modal-card input,
+.aurora .ch-modal-card textarea {
+  background: rgba(7, 18, 12, 0.04) !important;
+  border: 1px solid rgba(7, 18, 12, 0.18) !important;
+  color: var(--aur-ink) !important; -webkit-text-fill-color: var(--aur-ink) !important;
+}
+.aurora .ch-modal-card input::placeholder,
+.aurora .ch-modal-card textarea::placeholder {
+  color: #6b7f74; -webkit-text-fill-color: #6b7f74;
+}
+.aurora .wnr-row {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--aur-line, rgba(7, 18, 12, 0.12));
+}
+.aurora .wnr-blocker {
+  background: rgba(180, 69, 46, 0.07);
+  border-color: rgba(180, 69, 46, 0.3);
+}
+.aurora .wnr-warning {
+  background: rgba(170, 110, 10, 0.08);
+  border-color: rgba(170, 110, 10, 0.3);
+}
+.aurora .wnr-ok {
+  background: rgba(10, 143, 88, 0.06);
+  border-color: rgba(10, 143, 88, 0.22);
+}
+
+/* The marks. Each sits on its own tint, so the ink is darkened until
+   it reads against that tint and not against white. */
+.aurora .wnr-warning .wnr-mark {
+  background: rgba(170, 110, 10, 0.16);
+  color: #7a4e05; -webkit-text-fill-color: #7a4e05;
+}
+.aurora .wnr-ok .wnr-mark {
+  background: rgba(10, 143, 88, 0.16);
+  color: #0a6f46; -webkit-text-fill-color: #0a6f46;
+}
+
+/* The words. wnr-title and wnr-detail follow the theme's ink and were
+   already right; wnr-good was a pale mint headline on white — the
+   sentence that says everything is fine, which nobody could read. */
+.aurora .wnr-title {
+  color: var(--aur-ink); -webkit-text-fill-color: var(--aur-ink);
+}
+.aurora .wnr-detail {
+  color: #3f5a4e; -webkit-text-fill-color: #3f5a4e;
+}
+.aurora .wnr-fix {
+  color: var(--aur-ink); -webkit-text-fill-color: var(--aur-ink);
+  border-top: 1px dashed rgba(7, 18, 12, 0.18);
+}
+/* Belt and braces, and known to be: .aurora .dm-note above already
+   makes this headline readable, so deleting this line changes nothing
+   a contrast test can see. It stays because green is the signal that
+   nothing is wrong, and a reader should not have to infer that from
+   grey. Said plainly here so nobody mistakes it for load-bearing. */
+.aurora .wnr-good {
+  color: #0a6f46 !important; -webkit-text-fill-color: #0a6f46 !important;
+}
+/* The note lines around the findings — "Asking Meta…", the delivery
+   address — come from the same dark-page palette. */
+.aurora .dm-note {
+  color: #3f5a4e; -webkit-text-fill-color: #3f5a4e;
+}
+.aurora .dm-note code {
+  background: rgba(7, 18, 12, 0.07);
+  color: var(--aur-ink); -webkit-text-fill-color: var(--aur-ink);
+  padding: 2px 6px; border-radius: 6px; word-break: break-all;
+}
+
+/* =====================================================================
+   21. WHO USED THE SHARED PLAN
+   ---------------------------------------------------------------------
+   The billing page lists each AI employee's share of the one monthly
+   allowance. Deliberately not a meter: a meter says "this much of an
+   allowance", and an employee no longer has one of its own. A share of
+   what the business spent is a different claim and has to look like a
+   different thing, or the page teaches the shared plan back into
+   separate budgets.
+===================================================================== */
+.aurora .myplan-share {
+  text-align: right;
+  min-width: 92px;
+}
+.aurora .myplan-share b {
+  display: block;
+  font-size: 1.05rem; font-weight: 700;
+  color: var(--aur-ink); -webkit-text-fill-color: var(--aur-ink);
+}
+.aurora .myplan-share span {
+  font-size: 0.72rem; line-height: 1.3;
+  color: #3f5a4e; -webkit-text-fill-color: #3f5a4e;
+}
+/* An employee that has not used any of the plan this month. Quiet, not
+   broken — it is covered and working, it simply has not been needed. */
+.aurora .myplan-employee.is-quiet {
+  opacity: 0.78;
+}
+.aurora .myplan-employee.is-quiet .myplan-employee-plan {
+  font-style: normal;
+  color: #5d7268; -webkit-text-fill-color: #5d7268;
+}

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opening payment — Hire Alien</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+<script>
+window.__traps=[];
+window.addEventListener('error',e=>{window.__traps.push('ERROR: '+e.message+'\n'+(e.error&&e.error.stack?e.error.stack:''))},true);
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;window.__traps.push('REJECT: '+(r&&r.message?r.message:r)+'\n'+(r&&r.stack?r.stack:''))});
+</script>
+<script>
+window.__traps=[];
+window.addEventListener('error',e=>{window.__traps.push('ERROR: '+e.message+' @'+e.filename+':'+e.lineno+'\n'+(e.error&&e.error.stack?e.error.stack:''))},true);
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;window.__traps.push('REJECT: '+(r&&r.message?r.message:r)+'\n'+(r&&r.stack?r.stack:''))});
+</script>
+</head>
+<body class="aurora">
+
+<!-- =====================================================================
+     THE PAGE PADDLE SENDS PEOPLE TO
+     ---------------------------------------------------------------------
+     Paddle Billing hosts no payment page of its own. The link it gives
+     back from a transaction is a page on OUR domain with ?_ptxn=txn_...
+     on the end, and the payment form appears only because Paddle.js,
+     loaded here, sees that parameter and opens an overlay.
+
+     The first version of this pointed at billing.html, which does not
+     load Paddle.js. So the customer was sent back to the page they
+     started on and nothing opened. That is the whole of the reported
+     fault: "click Pay and nothing happens".
+
+     This page exists to do one thing and then get out of the way.
+===================================================================== -->
+
+<main class="checkout-shell">
+  <div class="checkout-card">
+    <div class="checkout-mark" aria-hidden="true"></div>
+    <h1 id="co-title">Opening the payment form&hellip;</h1>
+    <p id="co-note">This takes a moment. Please do not close this page.</p>
+    <p id="co-actions" style="display:none;">
+      <a class="btn btn-primary" href="billing.html">Back to billing</a>
+    </p>
+    <noscript>
+      <p>The payment form needs JavaScript. Please turn it on and reload this page,
+         or <a href="billing.html">go back to billing</a>.</p>
+    </noscript>
+  </div>
+</main>
+
+<script src="js/site-config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var title = document.getElementById('co-title');
+  var note = document.getElementById('co-note');
+  var actions = document.getElementById('co-actions');
+
+  function fail(heading, detail) {
+    title.textContent = heading;
+    note.textContent = detail;
+    actions.style.display = '';
+  }
+
+  /* Paddle puts the transaction id in the URL. No id means somebody
+     arrived here by a bookmark, a back button, or a payment that was
+     closed — all of which are normal, and none of which should leave
+     them looking at a page that says nothing. */
+  var txn = new URLSearchParams(location.search).get('_ptxn');
+  if (!txn) {
+    fail('Nothing to pay for here',
+      'This page opens a payment that has already been started. Go back to your billing '
+      + 'page and choose a plan for one of your AI employees.');
+    return;
+  }
+
+  /* Where to go once it is paid. The billing page confirms it and
+     switches the plan on. */
+  var successUrl = location.origin + '/billing.html?paid=1&order_id=' + encodeURIComponent(txn);
+
+  function start(cfg) {
+    if (!window.Paddle) {
+      fail('The payment form could not load',
+        'Something blocked it from loading — an ad blocker or a network filter is the usual '
+        + 'cause. Try again, or use a different browser.');
+      return;
+    }
+    try {
+      /* The environment must be set BEFORE Initialize. A sandbox
+         transaction id handed to the live checkout is simply refused,
+         with nothing on screen explaining why. */
+      if (cfg.environment === 'sandbox' && window.Paddle.Environment) {
+        window.Paddle.Environment.set('sandbox');
+      }
+      window.Paddle.Initialize({
+        token: cfg.clientToken,
+        eventCallback: function (ev) {
+          if (!ev || !ev.name) return;
+          if (ev.name === 'checkout.completed') {
+            title.textContent = 'Payment received';
+            note.textContent = 'Switching your AI employee on\u2026';
+            setTimeout(function () { location.href = successUrl; }, 1200);
+          }
+          if (ev.name === 'checkout.closed') {
+            fail('Payment cancelled',
+              'Nothing has been charged. You can pick a plan again whenever you are ready.');
+          }
+        },
+      });
+      window.Paddle.Checkout.open({
+        transactionId: txn,
+        settings: {
+          displayMode: 'overlay',
+          theme: 'light',
+          successUrl: successUrl,
+        },
+      });
+    } catch (e) {
+      fail('The payment form could not open', (e && e.message) || 'Please try again.');
+    }
+  }
+
+  /* The client token is public by design — it identifies the seller to
+     Paddle and can do nothing on its own. It is fetched rather than
+     written into the page so that one deployment's token cannot end up
+     in another's copy of this file. */
+  fetch('/api/billing/paddle/config', { credentials: 'include' })
+    .then(function (r) { return r.json(); })
+    .then(function (cfg) {
+      if (!cfg || !cfg.clientToken) {
+        fail('Payments are not finished being set up',
+          'PADDLE_CLIENT_TOKEN has not been set on this site yet. See Part 2P of the manual.');
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+      s.onload = function () { start(cfg); };
+      s.onerror = function () {
+        fail('The payment form could not load',
+          'cdn.paddle.com could not be reached. An ad blocker or a network filter is the '
+          + 'usual cause.');
+      };
+      document.head.appendChild(s);
+    })
+    .catch(function () {
+      fail('We could not reach the server',
+        'Check your connection and try again from the billing page.');
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support tickets — Hire Alien Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand brand-wordmark"><span class="seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head-1" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye-1" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow-1" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye-1)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye-1)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>Admin</div>
+    <a class="side-link" href="dashboard.html">← Back to dashboard</a>
+  </aside>
+
+  <main class="main">
+    <div class="page-head"><p style="margin:0 0 14px;"><a href="admin-panel.html">&larr; Back to the control panel</a></p>
+<h1>Support tickets</h1></div>
+
+    <div class="wizard-panel" id="token-gate">
+      <h2>Enter your admin key</h2>
+      <p class="sub">The same <code>ADMIN_KEY</code> the control panel uses &mdash; there is no second
+      secret. Support tickets are also shown inside the control panel itself, where you have already
+      entered it, so you do not have to type it twice.</p>
+      <div class="field">
+        <input type="password" id="admin-token-input" placeholder="Paste your ADMIN_KEY">
+      </div>
+      <button class="btn btn-primary" onclick="loadTickets()">View tickets</button>
+      <div class="hint" id="admin-error"></div>
+    </div>
+
+    <div id="tickets-list" style="display:none;"></div>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+async function loadTickets() {
+  const token = document.getElementById('admin-token-input').value.trim();
+  const errEl = document.getElementById('admin-error');
+  errEl.textContent = '';
+  if (!token) { errEl.textContent = 'Enter the token first.'; errEl.className = 'hint bad'; return; }
+
+  try {
+    const res = await fetch(`${window.HIREALIEN_API_BASE || location.origin + '/api'}/support/tickets`, {
+      /* The same header the rest of the admin panel uses. X-Admin-Token
+         is still accepted by the server for anything older. */
+      headers: { 'X-Admin-Key': token },
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      /* The server names the variable to set and where to set it;
+         throwing only `error` threw that away. */
+      const parts = [data.error || `Request failed (${res.status}).`];
+      if (data.fix) parts.push(data.fix);
+      if (data.where) parts.push(data.where);
+      throw new Error(parts.join(' '));
+    }
+
+    document.getElementById('token-gate').style.display = 'none';
+    const listEl = document.getElementById('tickets-list');
+    listEl.style.display = 'block';
+
+    if (data.tickets.length === 0) {
+      listEl.innerHTML = '<div class="empty-state"><h3>No tickets yet</h3><p>Submitted support messages will show up here.</p></div>';
+      return;
+    }
+
+    listEl.innerHTML = data.tickets.map(t => `
+      <div class="agent-card" style="flex-direction:column; align-items:flex-start; gap:8px;">
+        <div style="display:flex; justify-content:space-between; width:100%;">
+          <div class="agent-name">${escapeHtml(t.subject)}</div>
+          <span class="mono" style="font-size:0.75rem; color:var(--text-faint);">${new Date(t.createdAt).toLocaleString()}</span>
+        </div>
+        <div class="agent-meta">${escapeHtml(t.name)} · ${escapeHtml(t.email)} · ${t.id}</div>
+        <p style="margin:6px 0 0; font-size:0.9rem;">${escapeHtml(t.message)}</p>
+      </div>
+    `).join('');
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.className = 'hint bad';
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

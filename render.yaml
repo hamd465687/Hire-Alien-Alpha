@@ -1,0 +1,243 @@
+# =====================================================================
+#  render.yaml — your infrastructure, in the repo
+# ---------------------------------------------------------------------
+#  Render reads this on first deploy and creates everything below.
+#  Keeping it in git rather than typing into a web form means the setup
+#  is reviewable, repeatable, and recoverable — if the service is ever
+#  deleted, this file rebuilds it exactly.
+#
+#  Secrets are NOT here. Anything marked `sync: false` is typed once in
+#  the Render dashboard and never committed. That is the point.
+#
+#  ---------------------------------------------------------------------
+#  THIS FILE CREATES EXACTLY ONE SERVICE. IT IS NOT A DEPLOY BUTTON.
+#  ---------------------------------------------------------------------
+#  If Render refuses with
+#
+#      Additional services & databases will exceed limit of 25
+#
+#  nothing is wrong with this file. Render's Hobby plan allows 25
+#  services per workspace, and your workspace already holds 25. Adding
+#  the one below would make 26.
+#
+#  The usual cause is this file being used as though it were a deploy
+#  button. "New > Blueprint" CREATES services; it does not update the
+#  ones you already have. Running it again after a failed attempt makes
+#  a SECOND hirealien, then a third, and the abandoned ones keep their
+#  slots — and their disks — until they are deleted.
+#
+#  So use a Blueprint ONCE, to create the service the first time.
+#  Afterwards you deploy by pushing to the branch above, or with
+#  "Manual Deploy > Deploy latest commit" on the service itself. The
+#  manual has the full walkthrough under "Additional services &
+#  databases will exceed limit of 25".
+# =====================================================================
+services:
+  - type: web
+    name: hirealien
+    runtime: node
+    plan: starter          # $7/mo. NOT free — free spins down after 15
+                           # minutes and a customer's WhatsApp message
+                           # would time out waiting for it to wake.
+    region: oregon         # change to frankfurt or singapore if closer
+    branch: main
+
+    # THE SERVER LIVES IN backend/, NOT AT THE REPOSITORY ROOT.
+    #
+    # Without this, Render looks for package.json at the top of the repo,
+    # does not find one, and the build fails before it starts:
+    #
+    #   npm error path /opt/render/project/src/package.json
+    #   npm error enoent Could not read package.json
+    #
+    # Render's own documentation: "Render runs commands and interacts
+    # with files relative to your service's root directory." So with
+    # this set, the commands below need no `cd backend &&` prefix.
+    #
+    # The dashboard equivalent, if you created the service by hand
+    # instead of from this file, is Settings -> Build & Deploy ->
+    # Root Directory -> backend.
+    rootDir: backend
+
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+
+    # The database is a JSON file, so it needs somewhere that survives a
+    # deploy. Without this disk every customer account disappears on the
+    # next push — the single most destructive mistake available here.
+    disk:
+      name: hirealien-data
+      mountPath: /var/data
+      sizeGB: 1            # $0.25/mo. Room for many thousands of accounts.
+
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # Lives on the persistent disk above, NOT in the app folder.
+      - key: DB_FILE
+        value: /var/data/db.json
+
+      # Generated once by Render and kept. Never printed, never in git.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_KEY
+        generateValue: true
+
+      # Render supplies the real hostname, so these are correct even
+      # before a custom domain is attached.
+      - key: PUBLIC_BACKEND_URL
+        fromService:
+          type: web
+          name: hirealien
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: PUBLIC_SITE_URL
+        fromService:
+          type: web
+          name: hirealien
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: ALLOWED_ORIGIN
+        fromService:
+          type: web
+          name: hirealien
+          envVarKey: RENDER_EXTERNAL_URL
+
+      # FORCE_HTTPS is deliberately NOT set here.
+      #
+      # GO-LIVE.md says to add it only once your certificate is live.
+      # Setting it on the first deploy contradicted those instructions
+      # and risks a redirect loop before the certificate exists. Add it
+      # in the Render dashboard when the padlock appears.
+
+      # Where the desktop app is downloaded from.
+      #
+      # The installer is ~103MB and GitHub refuses files over 100MB, so
+      # it cannot live in the repo. Upload it as a GitHub Release and
+      # paste that address here. See the manual, Part A.
+      - key: APP_DOWNLOAD_URL
+        sync: false
+      - key: APP_DOWNLOAD_SIZE_MB
+        value: "103"
+
+      # --- Everything below is typed in the dashboard, never in git ---
+
+      # Paddle is the merchant of record: it charges the card, handles
+      # sales tax in every country, and pays out. The API key and the
+      # webhook secret are what make billing work — the client token is
+      # only for the browser. One PADDLE_PRICE_* per plan you sell,
+      # each the pri_... id of that plan's price in Paddle's catalogue.
+      - key: PADDLE_API_KEY
+        sync: false
+      - key: PADDLE_WEBHOOK_SECRET
+        sync: false
+      - key: PADDLE_CLIENT_TOKEN
+        sync: false
+      - key: PADDLE_ENVIRONMENT
+        value: sandbox
+      - key: PADDLE_PRICE_BASIC
+        sync: false
+      - key: PADDLE_PRICE_STANDARD
+        sync: false
+      - key: PADDLE_PRICE_PRO
+        sync: false
+      - key: PADDLE_PRICE_MAX
+        sync: false
+      - key: PADDLE_PRICE_AI_CREDIT
+        sync: false
+
+      # Safepay — kept so a deployment that is still on it keeps taking
+      # money. Leave these empty on a Paddle deployment.
+      - key: SAFEPAY_API_KEY
+        sync: false
+      - key: SAFEPAY_SECRET_KEY
+        sync: false
+      - key: SAFEPAY_WEBHOOK_SECRET
+        sync: false
+      - key: SAFEPAY_PLAN_ID
+        sync: false
+      - key: SAFEPAY_ENVIRONMENT
+        value: sandbox
+      - key: META_APP_ID
+        sync: false
+      - key: META_APP_SECRET
+        sync: false
+      - key: META_CONFIG_ID
+        sync: false
+      # INSTAGRAM, SIGNING IN AT INSTAGRAM RATHER THAN THROUGH A PAGE.
+      #
+      # These are NOT META_APP_ID and META_APP_SECRET. They come from
+      # the Instagram app in Meta's App Dashboard — App settings ->
+      # Basic, "Instagram app ID" and "Instagram app secret" — and are
+      # a different pair of values on a different page. Mixing them up
+      # is the most common way to lose an afternoon here, so the server
+      # names which one is missing rather than reporting a generic
+      # failure.
+      #
+      # Set BOTH to switch Instagram to its own sign-in, so a business
+      # connects without a Facebook Page. Set NEITHER to keep the
+      # Facebook-Page route exactly as it is. Instagram accounts
+      # already connected keep working either way: which route a
+      # connection used is written on the connection itself.
+      - key: INSTAGRAM_APP_ID
+        sync: false
+      - key: INSTAGRAM_APP_SECRET
+        sync: false
+      - key: MANAGED_AI_ENABLED
+        value: "false"
+      - key: MANAGED_AI_KEY
+        sync: false
+      # MANAGED_AI_MODEL IS DELIBERATELY NOT PINNED HERE.
+      #
+      # It used to read `value: gpt-4o-mini`, and a pinned value WINS over
+      # the application's own default. So this one line would have
+      # silently cancelled this release's move to a better thinking model
+      # on every deployment created from this blueprint — the code would
+      # ask for the good model, Render would answer with the old cheap
+      # one, and nothing anywhere would say so. The owner would read the
+      # manual's explanation of the upgrade and not have it.
+      #
+      # Left unset, the model comes from backend/ai/models.js, which is
+      # the one place it is written down. An owner who wants a specific
+      # model still sets this variable in the Render dashboard, and that
+      # choice is then respected and priced correctly.
+      #
+      # See COMPLETE-MANUAL.md, PART 10d.
+
+      # --- THE PHONE ---------------------------------------------------
+      # These were missing, so a service created fresh from this file
+      # started with no phone keys at all — and every symptom of that is
+      # a call that answers and then sits in silence, which is the
+      # hardest fault in this product to recognise. Listed here so Render
+      # asks for them while you are setting the service up.
+      #
+      # Both come from the Telnyx portal under Account -> Keys. Without
+      # the PUBLIC key this server cannot tell a real call from a forged
+      # one and refuses every call; without the API key it cannot buy a
+      # number or point one at this site.
+      - key: TELNYX_API_KEY
+        sync: false
+      - key: TELNYX_PUBLIC_KEY
+        sync: false
+      - key: VOICE_PROVIDER
+        value: telnyx
+
+      # An existing Telnyx number used for testing instead of buying a
+      # new one each time. Leave both blank unless you are doing that.
+      # Without the SID this server cannot re-point the number for you,
+      # and the readiness check will hand you the address to set by hand.
+      - key: PLATFORM_VOICE_NUMBER
+        sync: false
+      - key: PLATFORM_VOICE_NUMBER_SID
+        sync: false
+
+      # --- WHATSAPP, INSTAGRAM AND MESSENGER VIA FIWANO ----------------
+      # Setting this one key connects all three through an already
+      # approved Meta Tech Provider, skipping Meta's App Review and
+      # Business Verification. Leave blank to use your own Meta app
+      # (the META_* keys above) instead.
+      - key: FIWANO_API_KEY
+        sync: false
+
+      - key: FREE_TRIAL_DAYS
+        value: "15"

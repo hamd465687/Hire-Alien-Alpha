@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deploy Agent — Hire Alien</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+
+<div class="app-shell">
+<aside class="sidebar">
+    <div class="sidebar-brand brand-wordmark"><span class="seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head-c" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye-c" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow-c" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow-c)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head-c)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye-c)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye-c)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>Hire Alien</div>
+    <a class="side-link" href="dashboard.html">Dashboard</a>
+      <a class="side-link active" href="deploy-agent.html">Channels</a>
+      <a class="side-link" href="billing.html">Billing</a>
+      <a class="side-link" href="settings.html">Settings</a>
+
+      <div class="side-gap"></div>
+      <a class="side-link side-quiet" href="wizard.html">+ New AI employee</a>
+      <a class="side-link side-quiet" href="support.html">Support</a>
+      <a class="side-link side-quiet" href="#" onclick="logout(); return false;">Log out</a>
+
+
+</aside>
+<main class="dash-main">
+<nav class="nav">
+  <div class="wrap">
+    <div class="brand-wordmark"><span class="seal"></span>Hire Alien</div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="guide.html">Setup guide</a>
+      <a href="support.html">Support</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="padding:40px 0 72px;">
+  <a href="dashboard.html" class="back-link">&larr; All AI employees</a>
+  <div class="section-head" style="text-align:left;margin-bottom:26px;">
+    <div class="eyebrow"><span class="nav-dot"></span> DEPLOY</div>
+    <h1 style="font-size:1.7rem;margin:0 0 8px;" id="agent-name">Loading&hellip;</h1>
+    <p style="margin:0;">Connect your agent to your customer channels.</p>
+  </div>
+
+  <div id="deploy-error" class="form-error" style="display:none;"></div>
+
+  <h2 class="dep-group">Communication channels</h2>
+  <div class="dep-grid" id="comms"><div class="ch-loading">Loading&hellip;</div></div>
+
+  <h2 class="dep-group">Business integrations</h2>
+  <div class="dep-grid" id="business"></div>
+
+  <h2 class="dep-group">Connection history</h2>
+  <div class="dep-log">
+    <div class="dep-log-head">
+      <p>What each connection actually did. No message content is ever recorded here.</p>
+      <button class="btn btn-secondary btn-sm" id="log-refresh">Refresh</button>
+    </div>
+    <div id="dep-log-list"><div class="ch-log-empty">Nothing yet.</div></div>
+  </div>
+</main>
+
+<!-- one dialog serves every channel -->
+<div class="ch-modal" id="dep-modal" aria-hidden="true">
+  <div class="ch-modal-card">
+    <div class="ch-modal-head">
+      <span class="ch-modal-icon" id="dm-icon"></span>
+      <div>
+        <h2 id="dm-title">Connect</h2>
+        <div class="ch-modal-sub" id="dm-sub"></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" id="dm-close">Close</button>
+    </div>
+    <ul class="dm-can" id="dm-can"></ul>
+    <div class="ch-fields" id="dm-fields"></div>
+    <div class="ch-modal-actions"><button class="btn btn-primary" id="dm-go">Continue</button></div>
+    <div class="ch-modal-status" id="dm-status"></div>
+  </div>
+</div>
+
+<script src="js/site-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* NOTHING HERE IS ANY USE TO SOMEBODY WHO IS LEAVING.
+
+   requireAuth() sends a signed-out visitor to the login screen by
+   setting location.href — but that only STARTS a navigation. This
+   script carries straight on while the browser is still on its way,
+   and anything it fires goes out with no sign-in to offer. The server
+   refuses it, correctly, and the visitor gets a flash of errors on
+   their way out; a half-drawn page sometimes also tries to write into
+   an element that has already gone.
+
+   Two places below start work as the page loads — resolving which AI
+   employee to show, and init(). Both ask this one question, rather
+   than each carrying its own copy of the answer. */
+const LEAVING_FOR_LOGIN = !requireAuth();
+
+/* THE SIDEBAR LINK HAD NO AGENT ON IT, SO "CHANNELS" WENT NOWHERE.
+
+   Every page's sidebar links to deploy-agent.html with no ?id=, and
+   this page used to bounce straight back to the dashboard whenever the
+   id was missing. Clicking Channels therefore landed you on the
+   Dashboard, every time, and the Channels section simply could not be
+   opened from the menu — only from a per-agent button on the dashboard.
+
+   An agent id is still required to show anything, so if the link does
+   not carry one we work it out: one agent means there is nothing to
+   choose, so open it; several means ask; none means say so and offer to
+   create one. Bouncing to another page is the one response that
+   explains nothing. */
+let agentId = new URLSearchParams(location.search).get('id');
+
+if (!agentId && !LEAVING_FOR_LOGIN) {
+  /* Deliberately before the rest of the page runs: everything below
+     assumes an agent id exists. */
+  resolveAgentFromAccount();
+}
+
+async function resolveAgentFromAccount() {
+  try {
+    const r = await api('/agents');
+    const agents = (r && (r.agents || r)) || [];
+
+    if (agents.length === 1) {
+      /* Replace rather than push, so Back does not bounce the person
+         through a redirect they never asked for. */
+      location.replace('deploy-agent.html?id=' + encodeURIComponent(agents[0].id));
+      return;
+    }
+
+    if (agents.length === 0) {
+      showChannelsNotice(
+        'You have no AI employee yet',
+        'Channels are how an AI employee reaches your customers — WhatsApp, Instagram, Messenger, '
+        + 'your phone and your website. Create one first and this page will open on it.',
+        'Create an AI employee', 'wizard.html');
+      return;
+    }
+
+    /* More than one: the person has to say which, because connecting
+       WhatsApp to the wrong AI employee is not an error anything can
+       detect afterwards. */
+    const list = agents.map(a =>
+      `<a class="btn btn-secondary" style="display:block;margin:8px 0;text-align:left"
+          href="deploy-agent.html?id=${encodeURIComponent(a.id)}">
+         ${escapeHtml(a.name || 'Unnamed')} <span class="muted">— ${escapeHtml(a.role || '')}</span>
+       </a>`).join('');
+    showChannelsNotice('Which AI employee?',
+      'You have more than one. Choose the one whose channels you want to set up.', null, null, list);
+  } catch (err) {
+    showChannelsNotice('Could not load your AI employees',
+      (err && err.message) || 'Please try again in a moment.', 'Go to dashboard', 'dashboard.html');
+  }
+}
+
+function showChannelsNotice(title, body, actionLabel, actionHref, extraHtml) {
+  const host = document.querySelector('main') || document.body;
+  host.innerHTML = `
+    <div class="card" style="max-width:620px;margin:40px auto;padding:28px">
+      <h2 style="margin-top:0">${escapeHtml(title)}</h2>
+      <p class="muted">${escapeHtml(body)}</p>
+      ${extraHtml || ''}
+      ${actionLabel ? `<a class="btn btn-primary" href="${actionHref}">${escapeHtml(actionLabel)}</a>` : ''}
+    </div>`;
+}
+/* escapeHtml is declared further down this file and hoisted, so there
+   is deliberately no second copy here — two declarations of the same
+   function in one page is exactly the kind of thing that has silently
+   killed a whole script block in this project before. */
+
+/* Everything shown for a channel lives here. Adding a channel is one
+   entry — no new markup, no new handler. */
+const CHANNELS = {
+  whatsapp:  { icon: '💬', name: 'WhatsApp',  group: 'comms',
+    blurb: 'Receive and reply to WhatsApp users',
+    can: ['Receive WhatsApp messages', 'Send AI responses', 'Maintain conversations'],
+    button: 'Continue with Meta' },
+  instagram: { icon: '📸', name: 'Instagram', group: 'comms',
+    blurb: 'Reply to Instagram messages',
+    can: ['Receive Instagram messages', 'Send replies', 'Continue customer conversations'],
+    button: 'Continue with Meta',
+    hint: 'Your Instagram must be a Professional account linked to a Facebook Page. Both are free to switch on inside Instagram.' },
+  messenger: { icon: '💬', name: 'Messenger', group: 'comms',
+    blurb: 'Reply to Facebook Page messages',
+    can: ['Receive Page messages', 'Send replies', 'Use the existing AI agent'],
+    button: 'Continue with Meta' },
+  website:   { icon: '🌐', name: 'Website',   group: 'comms',
+    blurb: 'Add the agent to your website',
+    can: ['Chat bubble on your own site', 'No approval needed', 'Live in about two minutes'],
+    button: 'Continue',
+    /* BOTH ADDRESSES, ASKED FOR AT THE START.
+       ----------------------------------------------------------------
+       A site is almost never built on the address it finally lives on.
+       Asking for one address meant the bubble was refused on the
+       builder's preview — where the owner was standing when they
+       pasted the code — and nothing said why. Asking for both here
+       costs one line and removes the problem before it happens. */
+    fields: [{
+      key: 'domain',
+      label: 'Your website address — add your builder’s preview address too, separated by a comma',
+      placeholder: 'example.com, my-site.bolt.host',
+    }] },
+  phone:     { icon: '☎️', name: 'Phone',     group: 'comms',
+    blurb: 'Your AI answers your business number',
+    can: ['Answers real calls', 'Speaks and listens', 'Takes orders by voice'],
+    button: 'Connect my number',
+    /* The old version asked straight for Twilio credentials. Almost no
+       small business has a Twilio account — a burger shop has a mobile
+       number and nothing else. Now it asks for the number they already
+       have and works out how to connect it. */
+    /* NO FIELDS. The number comes first now.
+
+       This asked for the business's existing number before it would do
+       anything, which forced every owner down the call-forwarding path
+       — including the ones who simply wanted to hand customers the new
+       number and were made to type an old one that was then used for
+       nothing. Pressing Connect now buys the number, shows it, and
+       asks what they want to do with it. */
+    hint: 'We will get your AI employee its own phone number, then you choose whether to forward your existing number to it.',
+    fields: [] },
+};
+
+/* Every connection state, each with its own wording.
+   requires_action is deliberately distinct from error: one is the
+   customer's to fix, the other is ours. */
+const STATE = {
+  not_connected:   { dot: '○', label: 'Not connected',            cls: '' },
+  connecting:      { dot: '◌', label: 'Connecting…',              cls: 'warn' },
+  authorizing:     { dot: '◌', label: 'Waiting for authorisation…', cls: 'warn' },
+  configuring:     { dot: '◌', label: 'Finishing setup…',         cls: 'warn' },
+  connected:       { dot: '●', label: 'Connected',                cls: 'ok' },
+  /* A phone line that EXISTS but has never taken a call. Its own state
+     because neither of the obvious two is honest: "Not connected" hides
+     a number the business already owns and is paying for, and
+     "Connected" claims a line that has never been proved to work. */
+  has_number:      { dot: '◐', label: 'Number ready',             cls: 'warn' },
+  requires_action: { dot: '⚠', label: 'Action required',          cls: 'warn' },
+  error:           { dot: '✕', label: 'Connection failed',        cls: 'bad' },
+  disconnected:    { dot: '○', label: 'Not connected',            cls: '' },
+};
+
+let current = null;
+/* The connections as the page last drew them. */
+let lastConnections = [];
+
+async function load() {
+  let data;
+  try {
+    data = await api(`/agents/${agentId}/connections`);
+  } catch (err) {
+    const e = document.getElementById('deploy-error');
+    e.textContent = err.message; e.style.display = 'block';
+    return;
+  }
+
+  /* A phone connected by call-forwarding is not a channel binding — it
+     is a phone_connection, which the generic status does not know
+     about. Without this the card sat on "Finishing setup" forever even
+     though calls were being answered, which is exactly the sort of
+     thing that generates a support message about a system that works. */
+  try {
+    const ph = await api(`/phone/status/${agentId}`);
+    const rows = ph.connections || [];
+    const live = rows.find(c => c.verified && c.status === 'active');
+    const entry = data.connections.find(x => x.channel === 'phone');
+
+    if (live && entry) {
+      entry.status = 'connected';
+      /* THE NUMBER TO SHOW IS NOT ALWAYS THEIR OWN NUMBER.
+         An employee that was given its own line has no business number
+         on the connection at all, so reading phoneNumber alone left the
+         card showing a blank identity on a working phone line. */
+      entry.displayName = live.phoneNumber || live.forwardTo;
+      entry.detail = live.method === 'forwarding' ? 'calls forwarded here' : null;
+    } else if (entry) {
+      /* A NUMBER IT ALREADY OWNS, SAID BEFORE THEY PRESS ANYTHING.
+         ----------------------------------------------------------------
+         Every AI employee now has a number bought for it when it is
+         created. Without this the Phone card said "Not connected" on an
+         employee that already had a working line, so the only way to
+         discover the number was to press Connect and be told that
+         something you did not know existed was being reused.
+
+         It is deliberately NOT called connected: a phone line is proved
+         by a real call arriving, never by a number existing. So the card
+         shows the number and asks them to ring it. */
+      const owned = rows.find(c => c.forwardTo && c.status !== 'disconnected');
+      if (owned) {
+        entry.status = 'has_number';
+        entry.displayName = owned.forwardTo;
+        entry.detail = owned.phoneNumber ? 'calls forwarded here' : 'its own number';
+      }
+    }
+  } catch { /* the card falls back to whatever the binding says */ }
+
+  /* THE ONE THING THAT STOPS EVERY CHANNEL AT ONCE.
+     ------------------------------------------------------------------
+     The AI runs on the owner's own computer. If it is not linked to
+     this site, every channel can be perfectly connected and still
+     answer nobody — which is precisely what happened on a live
+     deployment: three channels connected, the account visible in
+     Fiwano, the employee started and answering locally, and a message
+     from a real phone went unanswered. The reason sat in the activity
+     log, where nobody looks.
+
+     Shown first, and loudly, because no amount of channel setup
+     matters while this is false. */
+  showEmployeeState(data.aiEmployee);
+
+  /* Kept so Manage can tell which channel a connection belongs to
+     without asking the server again. */
+  lastConnections = data.connections || [];
+
+  const groups = { comms: [], business: [] };
+  data.connections.forEach(c => {
+    const meta = CHANNELS[c.channel];
+    if (!meta) return;
+    groups[meta.group].push(card(c, meta));
+  });
+  document.getElementById('comms').innerHTML = groups.comms.join('');
+  document.getElementById('business').innerHTML = groups.business.join('');
+
+  document.querySelectorAll('[data-connect]').forEach(b => b.addEventListener('click', () => open(b.dataset.connect)));
+  document.querySelectorAll('[data-disconnect]').forEach(b => b.addEventListener('click', () => disconnect(b.dataset.disconnect, b.dataset.channel)));
+  document.querySelectorAll('[data-manage]').forEach(b => b.addEventListener('click', () => manage(b.dataset.manage)));
+  document.querySelectorAll('[data-retry]').forEach(b => b.addEventListener('click', () => open(b.dataset.retry)));
+  document.querySelectorAll('[data-check]').forEach(b => b.addEventListener('click', () => checkNow(b.dataset.check, b)));
+  document.querySelectorAll('[data-why]').forEach(b => b.addEventListener('click', () => whyNoReply(b.dataset.why, b)));
+}
+
+function showEmployeeState(ai) {
+  let bar = document.getElementById('ai-employee-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'ai-employee-bar';
+    const host = document.getElementById('comms');
+    if (!host || !host.parentNode) return;
+    host.parentNode.insertBefore(bar, host);
+  }
+
+  /* No information is not the same as offline — an older server does
+     not report this at all, and claiming a fault would be wrong. */
+  if (!ai || ai.online === undefined) { bar.innerHTML = ''; return; }
+
+  /* CONNECTED AND UNABLE TO ANSWER IS ITS OWN STATE.
+
+     "Your AI employee is connected. Messages arriving on your channels
+     will be answered." was shown to an employee that was running with
+     no AI on its computer — so the sentence was false, and the first
+     person to discover it was a stranger on the owner's website. */
+  if (ai.online && ai.canAnswer === false) {
+    bar.innerHTML = '<div class="ai-bar warn">'
+      + '<strong>Your AI employee is connected, but it has no AI to answer with.</strong>'
+      + '<p>' + escapeHtml(ai.cannotAnswerReason || '') + '</p>'
+      + '<p>' + escapeHtml(ai.cannotAnswerFix || '') + '</p>'
+      + '<p class="ai-bar-missed">Messages that arrive meanwhile are still kept, and you will '
+      + 'find them in the app. Nobody is being answered until this is sorted out.</p>'
+      + '</div>';
+    return;
+  }
+
+  if (ai.online) {
+    bar.innerHTML = '<div class="ai-bar ok"><strong>Your AI employee is connected.</strong> '
+      + 'Messages arriving on your channels will be answered.</div>';
+    return;
+  }
+
+  const when = ai.lastUnanswered && ai.lastUnanswered.at
+    ? new Date(ai.lastUnanswered.at).toLocaleString()
+    : null;
+
+  bar.innerHTML = '<div class="ai-bar bad">'
+    + '<strong>Your AI employee is not connected — nobody is being answered.</strong>'
+    + '<p>' + escapeHtml(ai.reason || '') + '</p>'
+    + '<p>' + escapeHtml(ai.fix || '') + '</p>'
+    + (ai.expectedAddress
+        ? '<p class="ai-bar-missed">The app should be connecting to <code>'
+          + escapeHtml(ai.expectedAddress) + '</code>. If this site has moved since you set '
+          + 'the AI employee up, the app is still calling the old address. Press '
+          + '<strong>Download settings</strong> here, then in the app remove that AI employee '
+          + 'and add it again with the new file.</p>'
+        : '')
+    + (when
+        ? '<p class="ai-bar-missed">A customer messaged on '
+          + escapeHtml(ai.lastUnanswered.channel || 'a channel')
+          + ' at ' + escapeHtml(when) + ' and was not answered.</p>'
+        : '')
+    + '</div>';
+}
+
+function card(c, meta) {
+  const s = STATE[c.status] || STATE.not_connected;
+  const live = c.status === 'connected';
+  const busy = ['connecting', 'authorizing', 'configuring'].includes(c.status);
+
+  let actions;
+  if (live) {
+    /* "Why no reply?" was offered on the Meta channels only. The phone
+       needed it most: an owner called their own number, heard Telnyx
+       say an application error had occurred, and had nowhere to look.
+       The cause was a delivery address that redirected — a carrier will
+       not follow one — and there was no screen that would have said so. */
+    const metaChannel = ['whatsapp', 'instagram', 'messenger'].includes(c.channel);
+    const isPhone = c.channel === 'phone';
+    actions = `<button class="btn btn-secondary btn-sm" data-check="${c.channel}">Check it works</button>
+               ${metaChannel ? `<button class="btn btn-secondary btn-sm" data-why="${c.channel}">Why no reply?</button>` : ''}
+               ${isPhone ? `<button class="btn btn-secondary btn-sm" data-why="phone">Why no answer?</button>` : ''}
+               <button class="btn btn-secondary btn-sm" data-manage="${c.id}">Manage</button>
+               <button class="btn btn-secondary btn-sm" data-disconnect="${c.id}" data-channel="${c.channel}">Disconnect</button>`;
+  } else if (c.status === 'has_number') {
+    /* It has a line and has never taken a call, so the useful next
+       action is to ring it — and the second one is to point their
+       existing business number at it. Neither is "Reconnect", which is
+       what this state used to borrow and which told an owner something
+       had gone wrong when nothing had. */
+    actions = `<button class="btn btn-primary btn-sm" data-connect="${c.channel}">Set up forwarding</button>
+               <button class="btn btn-secondary btn-sm" data-why="phone">Why no answer?</button>`;
+  } else if (c.status === 'requires_action') {
+    actions = `<button class="btn btn-primary btn-sm" data-connect="${c.channel}">Reconnect</button>`;
+  } else if (c.status === 'error') {
+    actions = `<button class="btn btn-primary btn-sm" data-retry="${c.channel}">Try again</button>`;
+  } else if (busy) {
+    actions = `<button class="btn btn-secondary btn-sm" disabled>${s.label}</button>`;
+  } else {
+    actions = `<button class="btn btn-primary btn-sm" data-connect="${c.channel}">Connect</button>`;
+  }
+
+  /* =====================================================================
+     DISCONNECT IS OFFERED WHENEVER THERE IS SOMETHING TO DISCONNECT
+     ---------------------------------------------------------------------
+     THE OWNER'S REPORT: "once connected they can't be disconnected —
+     if a user connects the wrong account the user is unable to
+     disconnect and connect the correct one."
+
+     The button existed, but only on the branch above where the channel
+     reports itself CONNECTED. Connecting the wrong Facebook Page is
+     precisely the case that does not land there: it finishes as
+     requires_action, or as an error, or sits in has_number — and every
+     one of those offered "Reconnect" or "Try again", which runs the
+     same flow against the same wrong account.
+
+     So the owner was locked to their first mistake, with no way back.
+
+     A connection record exists in all of those states. If there is a
+     record, there is something to remove, and the owner may remove it.
+  ===================================================================== */
+  const somethingToRemove = !!c.id && !busy && c.status !== 'not_connected' && c.status !== 'disconnected';
+  if (somethingToRemove && !live) {
+    actions += ` <button class="btn btn-secondary btn-sm" data-disconnect="${c.id}" data-channel="${c.channel}">Disconnect</button>`;
+  }
+
+  const identity = [c.displayName, c.displayIdentifier].filter(Boolean).join(' &middot; ');
+
+  return `
+  <div class="dep-card ${live ? 'is-live' : ''}">
+    <div class="dep-top">
+      <span class="dep-icon">${meta.icon}</span>
+      <span class="dep-state ${s.cls}">${s.dot} ${s.label}</span>
+    </div>
+    <h3>${meta.name}</h3>
+    <p class="dep-blurb">${meta.blurb}</p>
+    ${identity ? `<div class="dep-identity">${identity}</div>` : ''}
+    ${c.lastError ? `<div class="dep-problem">${escapeHtml(c.lastError)}</div>` : ''}
+    ${c.status === 'requires_action' ? `<div class="dep-problem">Your authorisation is no longer valid. Reconnect to carry on.</div>` : ''}
+    <div class="dep-actions">${actions}</div>
+  </div>`;
+}
+
+function open(channel) {
+  const meta = CHANNELS[channel];
+  if (!meta) return;
+  current = channel;
+
+  document.getElementById('dm-icon').textContent = meta.icon;
+  document.getElementById('dm-title').textContent = 'Connect ' + meta.name;
+  document.getElementById('dm-sub').textContent = meta.note || `Your agent will be able to:`;
+  document.getElementById('dm-can').innerHTML = (meta.can || []).map(x => `<li>${escapeHtml(x)}</li>`).join('');
+  /* The connect flow owns the button from here. Set together with its
+     label, so a panel can never be showing one thing and doing
+     another. */
+  setButton(meta.button || 'Continue', go);
+  const st = document.getElementById('dm-status');
+  st.textContent = meta.hint || '';
+  st.className = 'ch-modal-status';
+
+  document.getElementById('dm-fields').innerHTML = (meta.fields || []).map(f => `
+    <label class="ch-field">
+      <span>${escapeHtml(f.label)}</span>
+      <input type="text" data-key="${f.key}" placeholder="${escapeHtml(f.placeholder || '')}" autocomplete="off">
+    </label>`).join('');
+
+  const m = document.getElementById('dep-modal');
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
+}
+
+/* Opens the shared dialog without going through the whole connect
+   flow — used when reopening the install panel for a website chat that
+   is already connected. */
+function openModal() {
+  const m = document.getElementById('dep-modal');
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
+  const go = document.getElementById('dm-go');
+  if (go) go.style.display = '';
+}
+
+function closeModal() {
+  const m = document.getElementById('dep-modal');
+  m.classList.remove('open');
+  m.setAttribute('aria-hidden', 'true');
+}
+
+async function go() {
+  if (!current) return;
+  const meta = CHANNELS[current];
+  const st = document.getElementById('dm-status');
+  const btn = document.getElementById('dm-go');
+
+  const body = { channel: current };
+  let missing = null;
+  document.querySelectorAll('#dm-fields input').forEach(i => {
+    const v = i.value.trim();
+    if (!v) missing = missing || i.previousElementSibling.textContent;
+    body[i.dataset.key] = v;
+  });
+  if (missing) {
+    st.className = 'ch-modal-status bad';
+    st.textContent = 'Please fill in: ' + missing;
+    return;
+  }
+
+  btn.disabled = true;
+  st.className = 'ch-modal-status';
+  st.textContent = 'Starting…';
+
+  /* OPEN THE WINDOW NOW, WHILE THE CLICK IS STILL "LIVE".
+
+     A browser only permits a pop-up during the synchronous handling of a
+     real click. The moment we `await` the request below, that permission
+     is spent — and Chrome blocks the pop-up EVEN WHEN the person has
+     allowed pop-ups for the site. That is why allowing them did not
+     help: the setting was never the problem.
+
+     So the window is opened empty here, during the click, and pointed at
+     the provider once we know the address. If the browser refuses even
+     this, `authWindow` is null and we send this tab instead — a normal
+     navigation is never blocked. */
+  const NEEDS_AUTH_WINDOW = ['whatsapp', 'instagram', 'messenger', 'shopify'];
+  let authWindow = null;
+  if (NEEDS_AUTH_WINDOW.includes(current)) {
+    try {
+      authWindow = window.open('', 'authorise', 'width=620,height=760');
+      if (authWindow) {
+        authWindow.document.write(
+          '<!doctype html><title>Connecting\u2026</title>'
+          + '<body style="margin:0;display:grid;place-items:center;height:100vh;'
+          + 'font:16px system-ui;background:#06101f;color:#dce9ff">'
+          + 'Opening the authorisation page\u2026</body>');
+      }
+    } catch { authWindow = null; }
+  }
+
+  try {
+    /* THE PROVIDER ROUTE, WHEN THIS SITE HAS ONE.
+       ------------------------------------------------------------------
+       Connecting WhatsApp, Instagram or Messenger directly to Meta
+       needs a Meta app of our own that has passed App Review and
+       Business Verification. Until that is granted, messages are
+       delivered only from people with a role on the app — so a real
+       customer writing in is met with silence.
+
+       Fiwano is a Meta Tech Provider that already holds an approved
+       app, so a business connects through Meta's own consent screen and
+       messages arrive immediately. Preferred when this site has a
+       Fiwano key, and otherwise the direct Meta route is used exactly
+       as before. Nothing the business sees changes: the same button,
+       the same Meta consent screen, the same popup.
+
+       The status check is not allowed to hold up the connection — if it
+       cannot be reached we fall through to the direct route rather than
+       stranding the owner on a spinner. */
+    if (['whatsapp', 'instagram', 'messenger'].includes(current)) {
+      let viaProvider = null;
+      let providerSaid = null;
+      let fiwanoConfigured = false;
+
+      try {
+        const avail = await api('/channels/fiwano/status');
+        fiwanoConfigured = !!(avail && avail.configured);
+
+        if (avail && avail.available) {
+          st.textContent = 'Opening Meta\u2026';
+          viaProvider = await api(`/channels/fiwano/connect/${current}/${agentId}`, { method: 'POST' });
+        } else if (fiwanoConfigured) {
+          providerSaid = avail;
+        }
+      } catch (probe) {
+        /* ONCE A FIWANO KEY IS PRESENT, A FIWANO PROBLEM IS NEVER
+           REPORTED AS A META PROBLEM.
+           ----------------------------------------------------------
+           This used to fall through to the direct Meta route for any
+           error it did not recognise, and the owner was then told to
+           set FIWANO_API_KEY or META_APP_ID — advice that is useless
+           to somebody who has already pasted the key, and which sent
+           them looking for Meta credentials they had deliberately not
+           set. If this platform runs on Fiwano, say what Fiwano said. */
+        if (fiwanoConfigured) {
+          providerSaid = {
+            reason: probe.message || 'Fiwano could not complete this connection.',
+            fix: probe.hint || null,
+          };
+        } else {
+          viaProvider = null;
+        }
+      }
+
+      if (providerSaid) {
+        st.className = 'ch-modal-status bad';
+        st.textContent = [providerSaid.reason, providerSaid.fix].filter(Boolean).join(' ');
+        btn.disabled = false;
+        return;
+      }
+
+      if (viaProvider && viaProvider.setupUrl) {
+        if (authWindow && !authWindow.closed) {
+          authWindow.location.href = viaProvider.setupUrl;
+        } else {
+          window.location.href = viaProvider.setupUrl;
+          return;
+        }
+        closeModal();
+        load();
+        return;
+      }
+    }
+
+    const r = await api(`/agents/${agentId}/connections`, { method: 'POST', body });
+
+    /* The provider's own authorisation screen. Opened in a popup so the
+       customer does not lose this page — and so we can hear back when
+       it finishes. */
+    if (r.authorizationUrl) {
+      const providerName = current === 'shopify' ? 'Shopify' : 'Meta';
+      st.textContent = 'Opening ' + providerName + '\u2026';
+
+      if (authWindow && !authWindow.closed) {
+        // The window opened during the click. Send it to the provider.
+        authWindow.location.href = r.authorizationUrl;
+        closeModal();
+        load();
+        return;
+      }
+
+      /* No window — some privacy settings and most mobile browsers
+         refuse pop-ups outright. Use this tab instead. The provider
+         sends the person straight back here afterwards, so nothing is
+         lost; they simply do not keep this page open behind it. */
+      st.textContent = 'Taking you to ' + providerName + '\u2026';
+      window.location.href = r.authorizationUrl;
+      return;
+    }
+
+    // No authorisation screen — finish it here.
+    if (current === 'website') {
+      const cfg = await api(`/agents/${agentId}/connections/${r.connectionId}/configure`, {
+        method: 'POST', body: { domain: body.domain },
+      });
+      showSnippet(cfg.snippet, cfg.domain, cfg.domains, r.connectionId, cfg.widgetCheck);
+      load();
+      return;
+    }
+
+
+    if (current === 'phone') {
+      /* THE NUMBER COMES FIRST, THEN THE CHOICE.
+
+         This used to demand the business's existing number before
+         anything else, work out their carrier, and march them into
+         call forwarding. But forwarding is a choice, not a step: plenty
+         of businesses would rather simply hand customers the new
+         number, and they were made to type an old one that was then
+         used for nothing.
+
+         So: get them a number, show it, and let them decide. Forward
+         it, or don't. */
+      st.textContent = 'Getting your AI a phone number…';
+      const res = await api(`/phone/connect/${agentId}`, {
+        method: 'POST',
+        body: { method: 'provisioned', country: 'US' },
+      });
+      await showAiNumberAndChoice(res);
+      return;
+    }
+
+    if (current === 'phone_legacy') {
+      /* Verify the credentials against Twilio, then show the numbers on
+         the account so one can be pointed at this agent. This used to
+         redirect to channels.html, which now redirects back here — an
+         infinite loop, and the reason pressing Connect appeared to do
+         nothing at all. */
+      st.textContent = 'Checking your Twilio account…';
+      const res = await api(`/channels/voice/connect/${agentId}`, {
+        method: 'POST', body: { secrets: { accountSid: body.accountSid, authToken: body.authToken } },
+      });
+      await showPhoneNumbers(res);
+      return;
+    }
+
+    closeModal();
+    load();
+  } catch (err) {
+    /* Nothing came back, so the window we opened would sit there blank
+       and confusing. Close it. */
+    if (authWindow && !authWindow.closed) { try { authWindow.close(); } catch { /* fine */ } }
+    st.className = 'ch-modal-status bad';
+    /* A missing provider key produces a flat "not available" that tells
+       the owner nothing about what to fix. Name the setting. */
+    if (/not available on this account/i.test(err.message)) {
+      const need = {
+                     whatsapp: 'META_APP_ID, META_APP_SECRET and META_CONFIG_ID',
+                     /* Instagram connects with Instagram Login now —
+                        no Facebook Page involved — so the credentials
+                        to name are the INSTAGRAM app's, which are a
+                        different pair from the Facebook app's on a
+                        different page of Meta's dashboard. The old
+                        Page route still works, so both are named. */
+                     instagram: 'INSTAGRAM_APP_ID and INSTAGRAM_APP_SECRET '
+                       + '(or, for the older Facebook-Page route, META_APP_ID and META_APP_SECRET)',
+                     messenger: 'META_APP_ID and META_APP_SECRET' }[current];
+      /* NAME BOTH ROUTES, NOT JUST META.
+         An owner running on Fiwano has deliberately set no Meta
+         credentials, and telling them to set META_APP_ID sends them
+         after the wrong thing. Either setting fixes this, so say so. */
+      st.textContent = need
+        ? `${meta.name} is not switched on for this site yet. The owner needs to set EITHER `
+          + `FIWANO_API_KEY (the quickest — no Meta app, no review) OR ${need} in the server settings.`
+        : err.message;
+    } else {
+      st.textContent = err.message;
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* Lists the voice numbers already on the Twilio account, and offers to
+   buy one if there are none. Only numbers the provider actually
+   returned are shown — never a plausible-looking list that fails at
+   checkout. */
+/* Shows how this number can be connected, in the customer's own terms.
+   No mention of SIP, carriers or providers — just "keep your number" or
+   "get a new one". */
+/* The provider list. Shown only when detection could not identify the
+   line, because AT&T wireless and AT&T landline need different codes
+   and guessing between them would be wrong about half the time. */
+async function showProviderPicker(check) {
+  const st = document.getElementById('dm-status');
+  document.getElementById('dm-title').textContent = 'Who provides your phone service?';
+  document.getElementById('dm-sub').textContent =
+    'We could not tell automatically. Picking the right one means we can give you the exact code to dial.';
+  document.getElementById('dm-can').innerHTML = '';
+  st.textContent = '';
+
+  const groups = { mobile: 'Mobile', landline: 'Home or office line', voip: 'Business phone system' };
+  const byType = {};
+  for (const p of check.providerOptions || []) (byType[p.lineType] = byType[p.lineType] || []).push(p);
+
+  document.getElementById('dm-fields').innerHTML = Object.entries(groups).map(([type, label]) => {
+    const list = byType[type] || [];
+    if (!list.length) return '';
+    return `<div class="prov-group"><div class="prov-label">${label}</div>
+      ${list.map(p => `<label class="prov-opt">
+        <input type="radio" name="provider" value="${p.id}">
+        <span><b>${escapeHtml(p.carrier)}</b><span class="prov-svc">${escapeHtml(p.service)}</span></span>
+      </label>`).join('')}</div>`;
+  }).join('') + `<label class="prov-opt prov-none">
+      <input type="radio" name="provider" value="">
+      <span><b>Not sure / not listed</b><span class="prov-svc">We will send you general instructions and check them with you.</span></span>
+    </label>`;
+
+  const go = document.getElementById('dm-go');
+  go.textContent = 'Continue';
+  go.onclick = async () => {
+    const chosen = document.querySelector('input[name="provider"]:checked');
+    if (!chosen) { st.className = 'ch-modal-status bad'; st.textContent = 'Pick one to carry on.'; return; }
+    go.disabled = true;
+    st.className = 'ch-modal-status';
+    st.textContent = 'Setting it up…';
+    try {
+      const res = await api(`/phone/connect/${agentId}`, {
+        method: 'POST',
+        body: { phoneNumber: check.phoneNumber, method: 'forwarding', carrierRuleId: chosen.value || null },
+      });
+      showPhoneInstructions(res);
+    } catch (err) {
+      st.className = 'ch-modal-status bad';
+      st.textContent = err.message;
+    } finally { go.disabled = false; }
+  };
+}
+
+async function showPhoneOptions(check) {
+  const st = document.getElementById('dm-status');
+  document.getElementById('dm-title').textContent = 'How would you like to connect?';
+  document.getElementById('dm-sub').textContent =
+    `${check.phoneNumber} looks like a ${check.countryName} number.`;
+  document.getElementById('dm-can').innerHTML = '';
+  st.textContent = '';
+
+  document.getElementById('dm-fields').innerHTML = `
+    <div class="phone-opts">
+      ${check.methods.map((m, i) => `
+        <label class="phone-opt">
+          <input type="radio" name="pmethod" value="${m.method}" ${i === 0 ? 'checked' : ''}>
+          <span class="po-body">
+            <b>${escapeHtml(m.label)}${m.recommended ? ' <em>recommended</em>' : ''}</b>
+            <span class="po-help">${escapeHtml(m.help || '')}</span>
+            ${m.note ? `<span class="po-note">${escapeHtml(m.note)}</span>` : ''}
+          </span>
+        </label>`).join('')}
+    </div>`;
+
+  const go = document.getElementById('dm-go');
+  go.textContent = 'Continue';
+  go.onclick = async () => {
+    const chosen = document.querySelector('input[name="pmethod"]:checked');
+    if (!chosen) return;
+
+    /* Forwarding needs a carrier-specific code. If we could not
+       identify the line, ask now rather than handing over a generic
+       instruction that will probably be wrong. */
+    if (chosen.value === 'forwarding' && !check.carrierRuleId) {
+      await showProviderPicker(check);
+      return;
+    }
+    go.disabled = true;
+    st.className = 'ch-modal-status';
+    st.textContent = 'Setting it up…';
+    try {
+      const res = await api(`/phone/connect/${agentId}`, {
+        method: 'POST',
+        body: {
+          phoneNumber: check.phoneNumber,
+          method: chosen.value,
+          /* Carry the detected carrier through. Without this the
+             rule was found, then dropped between screens — so a
+             customer we HAD identified as AT&T still got generic
+             instructions and a warning saying we did not know their
+             provider. Detection that is not used is worse than no
+             detection, because it looks like it failed. */
+          carrierRuleId: check.carrierRuleId || null,
+        },
+      });
+      showPhoneInstructions(res);
+    } catch (err) {
+      st.className = 'ch-modal-status bad';
+      st.textContent = err.message;
+    } finally {
+      go.disabled = false;
+    }
+  };
+}
+
+/* =====================================================================
+   YOUR AI'S NUMBER, AND WHAT YOU WANT TO DO WITH IT
+   ---------------------------------------------------------------------
+   Shown as soon as the number is bought. Two honest choices:
+
+     - hand the number to your customers and stop here
+     - keep your existing number and forward it
+
+   Neither is more correct than the other, so neither is assumed. The
+   old flow assumed forwarding and asked for an existing number before
+   it would do anything at all.
+===================================================================== */
+async function showAiNumberAndChoice(res) {
+  const st = document.getElementById('dm-status');
+  st.textContent = '';
+  document.getElementById('dm-can').innerHTML = '';
+  document.getElementById('dm-title').textContent = 'Your AI employee has a phone number';
+  document.getElementById('dm-sub').textContent =
+    'It answers calls to this number straight away. You can give it to your customers, or keep your existing number and forward calls to it.';
+
+  const aiNumber = res.aiNumber || '(being set up)';
+
+  document.getElementById('dm-fields').innerHTML = `
+    <div class="po-number" style="text-align:center;padding:18px;border:1px solid var(--glass-border,rgba(255,255,255,.12));border-radius:14px;margin-bottom:16px;">
+      <div class="hint" style="margin:0 0 6px;">Your AI number</div>
+      <div style="font-size:1.6rem;font-weight:600;letter-spacing:0.5px;">${escapeHtml(aiNumber)}</div>
+      <div class="hint" style="margin:8px 0 0;">Call it from any phone to hear your AI employee answer.</div>
+    </div>
+    <div class="po-choice" style="display:grid;gap:10px;">
+      <button class="btn btn-secondary" id="po-forward" style="text-align:left;">
+        <b>Forward my existing number to it</b><br>
+        <span class="hint" style="margin:0;">Your customers keep calling the number they already know. We give you the exact code to dial.</span>
+      </button>
+      <button class="btn btn-primary" id="po-done" style="text-align:left;">
+        <b>Done — I'll give customers this number</b><br>
+        <span class="hint" style="margin:0;">Nothing else to set up. Call it now to test your AI employee.</span>
+      </button>
+    </div>
+    <div class="po-wait" id="po-wait" style="margin-top:14px;">No call yet. Ring the number above to test it.</div>`;
+
+  /* The footer button is hidden: the two choices above ARE the
+     actions, and a third "Continue" would be ambiguous. */
+  const go = document.getElementById('dm-go');
+  if (go) go.style.display = 'none';
+
+  document.getElementById('po-forward').onclick = async () => {
+    if (go) go.style.display = '';
+    await askForExistingNumber(res);
+  };
+
+  document.getElementById('po-done').onclick = () => {
+    clearInterval(window._phonePoll);
+    if (go) go.style.display = '';
+    closeModal();
+    load();
+    loadLog();
+  };
+
+  /* Still watching for a real call, because that is what proves it
+     works — whichever choice they make. */
+  clearInterval(window._phonePoll);
+  window._phonePoll = setInterval(() => checkPhoneVerified(res.connectionId, true), 4000);
+}
+
+/* They chose to forward, so now we need their number — and only now. */
+async function askForExistingNumber(provisioned) {
+  const st = document.getElementById('dm-status');
+  st.textContent = '';
+  document.getElementById('dm-title').textContent = 'What number do your customers call?';
+  document.getElementById('dm-sub').textContent =
+    'We will work out who provides your line and give you the exact code to dial. Your AI number stays the same.';
+  document.getElementById('dm-fields').innerHTML = `
+    <label class="ch-field">
+      <span>Your existing business number</span>
+      <input type="tel" id="po-existing" placeholder="(415) 555-1234" autocomplete="tel">
+    </label>`;
+
+  const go = document.getElementById('dm-go');
+  go.style.display = '';
+  go.textContent = 'Continue';
+  go.onclick = async () => {
+    const val = (document.getElementById('po-existing').value || '').trim();
+    if (!val) { st.className = 'ch-modal-status bad'; st.textContent = 'Enter the number your customers call.'; return; }
+    go.disabled = true;
+    st.className = 'ch-modal-status';
+    st.textContent = 'Checking that number…';
+    try {
+      const check = await api('/phone/check-number', { method: 'POST', body: { phoneNumber: val } });
+      if (check.needsProviderChoice) { await showProviderPicker(check); return; }
+      await showPhoneOptions(check);
+    } catch (err) {
+      st.className = 'ch-modal-status bad';
+      st.textContent = err.message;
+    } finally { go.disabled = false; }
+  };
+}
+
+/* The steps they follow, with the exact code to dial. */
+function showPhoneInstructions(res) {
+  const ins = res.instructions || {};
+  const viaPortal = ins.method === 'web_portal';
+  document.getElementById('dm-title').textContent = viaPortal
+    ? 'A few clicks in your phone system'
+    : 'Two minutes on your phone';
+  document.getElementById('dm-sub').textContent = res.carrierKnown
+    ? `These steps are for ${ins.carrier}${ins.service ? ' — ' + ins.service : ''}.`
+    : 'Do this on the handset that has your business number.';
+  document.getElementById('dm-status').textContent = '';
+
+  document.getElementById('dm-fields').innerHTML = `
+    <ol class="phone-steps">
+      ${(ins.steps || []).map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+    </ol>
+    ${ins.turnOffCode ? `<p class="po-off">To switch it off later, dial <b>${escapeHtml(ins.turnOffCode)}</b>.</p>` : ''}
+    ${ins.note ? `<p class="po-note-line">${escapeHtml(ins.note)}</p>` : ''}
+    ${!res.carrierKnown ? '<div class="po-warn">We could not confirm your exact provider, so these are general instructions. If the code does not work, tell us who your provider is and we will give you the right one.</div>' : ''}
+    ${ins.costWarning ? `<div class="po-warn">${escapeHtml(ins.costWarning)}</div>` : ''}
+    <div class="po-wait" id="po-wait">Waiting for your first call…</div>`;
+
+  const go = document.getElementById('dm-go');
+  go.textContent = 'Done — check it';
+  go.onclick = () => checkPhoneVerified(res.connectionId);
+
+  /* Poll, because the connection is proved by a REAL call arriving, not
+     by pressing a button. Someone who says "done" without dialling
+     should find out now, not when a customer calls. */
+  clearInterval(window._phonePoll);
+  window._phonePoll = setInterval(() => checkPhoneVerified(res.connectionId, true), 4000);
+}
+
+async function checkPhoneVerified(connectionId, quiet) {
+  try {
+    const s = await api(`/phone/status/${agentId}`);
+    const conn = (s.connections || []).find(c => c.id === connectionId);
+    const wait = document.getElementById('po-wait');
+    if (conn && conn.verified) {
+      clearInterval(window._phonePoll);
+      if (wait) { wait.className = 'po-wait ok'; wait.textContent = 'Your first call came through. Phone is connected.'; }
+      setTimeout(() => { closeModal(); load(); loadLog(); }, 1800);
+    } else if (!quiet && wait) {
+      wait.textContent = 'No call yet. Dial your own number from another phone to test it.';
+    }
+  } catch { /* keep waiting */ }
+}
+
+async function showPhoneNumbers(connectResult) {
+  const st = document.getElementById('dm-status');
+  document.getElementById('dm-title').textContent = 'Choose a number';
+  document.getElementById('dm-sub').textContent = 'Calls to the number you pick will be answered by your AI employee.';
+  document.getElementById('dm-can').innerHTML = '';
+
+  let numbers = (connectResult && connectResult.details && connectResult.details.numbers) || [];
+  if (!numbers.length) {
+    try {
+      const r = await api(`/agents/${agentId}/twilio/numbers`);
+      numbers = r.numbers || [];
+    } catch { /* the empty state below covers it */ }
+  }
+
+  const box = document.getElementById('dm-fields');
+  if (!numbers.length) {
+    box.innerHTML = `
+      <div class="dm-empty">
+        <b>No voice numbers on that Twilio account yet.</b>
+        <p>Buy one in your Twilio console (Phone Numbers &rarr; Buy a number), then press Connect here again.
+        Make sure it has <b>Voice</b> capability.</p>
+      </div>`;
+    setButton('Check again', () => openConnectPhoneAgain());
+    st.textContent = '';
+    return;
+  }
+
+  box.innerHTML = `<div class="dm-numbers">${numbers.map((n, i) => `
+    <label class="dm-number">
+      <input type="radio" name="pn" value="${n.sid || n.providerNumberId || ''}" ${i === 0 ? 'checked' : ''}>
+      <span class="dm-number-n">${escapeHtml(n.number || n.phone_number || '')}</span>
+      <span class="dm-number-d">${escapeHtml(n.name || n.friendlyName || '')}</span>
+    </label>`).join('')}</div>`;
+
+  const go = document.getElementById('dm-go');
+  go.textContent = 'Point this number at my AI employee';
+  go.onclick = async () => {
+    const chosen = document.querySelector('input[name="pn"]:checked');
+    if (!chosen) { st.className = 'ch-modal-status bad'; st.textContent = 'Choose a number first.'; return; }
+    go.disabled = true;
+    st.className = 'ch-modal-status';
+    st.textContent = 'Configuring…';
+    try {
+      await api(`/agents/${agentId}/twilio/configure`, { method: 'POST', body: { numberSid: chosen.value } });
+      st.className = 'ch-modal-status ok';
+      st.textContent = 'Done. Calls to that number now reach your AI employee.';
+      setTimeout(() => { closeModal(); load(); loadLog(); }, 1500);
+    } catch (err) {
+      st.className = 'ch-modal-status bad';
+      st.textContent = err.message;
+    } finally {
+      go.disabled = false;
+    }
+  };
+  st.textContent = '';
+}
+
+function openConnectPhoneAgain() {
+  /* `open` installs the connect handler itself, through the same one
+     place every panel uses. Clearing the old one by hand here was the
+     half-measure that hid the real fault: it worked for this panel and
+     left every other one carrying two handlers at once. */
+  open('phone');
+}
+
+/* =====================================================================
+   IS THE SNIPPET'S ADDRESS ACTUALLY LOADABLE?
+   ---------------------------------------------------------------------
+   THE OWNER'S REPORT: "the chat bubble does not appear."
+
+   The whole install is one <script src="...">. If that address does not
+   load, the customer's page shows NOTHING — no bubble, no error, and
+   nothing in this dashboard. The server now fetches its own widget from
+   the exact address it put in the snippet, and this is where the answer
+   is shown: on the screen where the owner is about to copy the code,
+   not after they have pasted it and found a blank website.
+===================================================================== */
+function widgetCheckBanner(check) {
+  if (!check) return '';
+  if (check.ok) {
+    return `<div class="dm-check dm-check-ok" style="margin-top:10px;font-size:.82rem;">
+      &#10003; Checked: your chat widget loads from
+      <code>${escapeHtml(check.url || '')}</code>.
+    </div>`;
+  }
+  return `<div class="dm-check dm-check-bad" style="margin-top:10px;font-size:.82rem;
+      border:1px solid rgba(255,179,138,.5);border-radius:8px;padding:10px;">
+    <b>This code will not work yet.</b><br>
+    ${escapeHtml(check.error || 'The chat widget could not be loaded.')}<br>
+    ${check.fix ? `<span style="opacity:.9;">${escapeHtml(check.fix)}</span><br>` : ''}
+    <span style="opacity:.7;">Tried: <code>${escapeHtml(check.url || '')}</code></span>
+  </div>`;
+}
+
+function showSnippet(snippet, domain, domains, connectionId, widgetCheck) {
+  document.getElementById('dm-title').textContent = 'Install the chat bubble';
+  document.getElementById('dm-sub').textContent =
+    'Paste this into your site’s HTML, just before the closing </body> tag:';
+  document.getElementById('dm-can').innerHTML = '';
+
+  /* =====================================================================
+     WHERE TO PUT IT, NAMED BY BUILDER
+     ---------------------------------------------------------------------
+     THE OWNER'S REPORT: "I paste it in Bolt where I created my website
+     and it doesn't work."
+
+     "Add this code to yoursite.com before </body>" is perfectly clear
+     to somebody who has an HTML file and meaningless to somebody whose
+     site is a React project — there is no </body> in a component, and a
+     snippet pasted into one does not become a script tag on the page.
+
+     So the place is named per builder, and the three that behave
+     differently are named explicitly. This costs a few lines of the
+     modal and removes the commonest reason the widget never appears.
+  ===================================================================== */
+  const where = `
+    <details class="dm-where" style="margin-top:10px;">
+      <summary style="cursor:pointer;font-size:.86rem;opacity:.85;">Where exactly does this go?</summary>
+      <div style="font-size:.82rem;line-height:1.6;margin-top:8px;opacity:.9;">
+        <b>Bolt, Lovable, v0, Vite, React</b> &mdash; open <code>index.html</code> and paste it just
+        before <code>&lt;/body&gt;</code>. <b>Not</b> inside a component: a component renders a tag
+        but does not make it run.<br>
+        <b>Next.js</b> &mdash; <code>app/layout.tsx</code>, at the end of <code>&lt;body&gt;</code>.<br>
+        <b>WordPress</b> &mdash; Appearance &rarr; Theme File Editor &rarr; footer.php, or any
+        &ldquo;insert header and footer code&rdquo; plugin.<br>
+        <b>Shopify</b> &mdash; Online Store &rarr; Themes &rarr; Edit code &rarr; theme.liquid.<br>
+        <b>Wix, Squarespace, Webflow</b> &mdash; the custom-code / footer-code setting.
+      </div>
+    </details>`;
+
+  /* THE DOMAIN LIST, EDITABLE HERE.
+     -------------------------------------------------------------------
+     A site is built in one place and lives in another. The preview
+     address a builder gives you is a different domain, so the bubble
+     loads there and is refused — and the only fix used to be
+     disconnecting and starting again. */
+  const list = (domains && domains.length ? domains : [domain]).filter(Boolean);
+  const allowed = `
+    <div style="margin-top:14px;">
+      <label style="display:block;font-size:.82rem;opacity:.85;margin-bottom:5px;">
+        Websites allowed to show this chat
+      </label>
+      <div id="dm-domains" style="font-size:.84rem;margin-bottom:6px;">${list.map(escapeHtml).join(' &middot; ')}</div>
+      <input id="dm-add-domain" type="text" placeholder="preview-url.bolt.host"
+             style="width:100%;padding:8px 10px;font-size:.84rem;">
+      <button class="btn btn-secondary btn-sm" id="dm-add-domain-go" style="margin-top:7px;">Add this website</button>
+      <div style="font-size:.78rem;opacity:.7;margin-top:6px;">
+        Add your builder&rsquo;s preview address as well as your real domain, and the bubble works on both.
+        Subdomains are already covered. <code>localhost</code> always works, so you can test before going live.
+      </div>
+    </div>`;
+
+  document.getElementById('dm-fields').innerHTML =
+    `<pre class="dm-snippet" id="dm-snippet">${escapeHtml(snippet)}</pre>`
+    + widgetCheckBanner(widgetCheck) + where + allowed;
+
+  const st = document.getElementById('dm-status');
+  st.className = 'ch-modal-status';
+  st.textContent = 'Paste it, then load your site once — this turns Connected by itself.';
+
+  document.getElementById('dm-add-domain-go').onclick = async () => {
+    const v = document.getElementById('dm-add-domain').value.trim();
+    if (!v) return;
+    try {
+      const r = await api(`/agents/${agentId}/connections/${connectionId}/domains`, {
+        method: 'POST', body: { domain: v },
+      });
+      document.getElementById('dm-domains').innerHTML = r.domains.map(escapeHtml).join(' &middot; ');
+      document.getElementById('dm-add-domain').value = '';
+      st.textContent = 'Added. Reload your site and the bubble will answer there.';
+    } catch (err) {
+      st.textContent = err.message;
+    }
+  };
+
+  const btn = setButton('Copy code', () => {
+    navigator.clipboard.writeText(snippet).catch(() => { /* clipboard refused */ });
+    btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = 'Copy code'; }, 1600);
+  });
+}
+
+async function disconnect(connectionId, channel) {
+  const meta = CHANNELS[channel];
+  if (!confirm(`Disconnect ${meta ? meta.name : channel}?\n\nYour agent and all conversations are kept. Only the connection is removed.`)) return;
+  try { await api(`/agents/${agentId}/connections/${connectionId}`, { method: 'DELETE' }); }
+  catch (err) { alert(err.message); }
+  load();
+}
+
+async function manage(connectionId) {
+  /* =====================================================================
+     MANAGE USED TO NAVIGATE TO A PAGE THAT DOES NOT EXIST
+     ---------------------------------------------------------------------
+     `manage-connection.html` was never built, so this button went to a
+     404 for every channel. It matters most for the website chat: once
+     connected, there was NO route back to the install code or to the
+     list of websites allowed to show the bubble. An owner whose bubble
+     did not appear on their builder's preview domain had nowhere to go
+     — which is a large part of why "the snippet doesn't work" had no
+     path to a fix.
+
+     For the website chat, Manage reopens the install panel, which is
+     where the code and the domain list live. Other channels keep the
+     settings page they already had.
+  ===================================================================== */
+  const conn = (lastConnections || []).find(c => c.id === connectionId);
+
+  if (conn && conn.channel === 'website') {
+    try {
+      /* Re-asking for the snippet is how it is fetched: configure is
+         idempotent and returns the same code and domain list. */
+      /* Nested under `details` by the connection's public shape. */
+      const known = (conn.details && conn.details.domains) || [];
+      const domains = known.length
+        ? known
+        : [conn.displayIdentifier || conn.displayName].filter(Boolean);
+      const cfg = await api(`/agents/${agentId}/connections/${connectionId}/configure`, {
+        method: 'POST', body: { domains },
+      });
+      openModal();
+      showSnippet(cfg.snippet, cfg.domain, cfg.domains, connectionId, cfg.widgetCheck);
+    } catch (err) {
+      alert(err.message);
+    }
+    return;
+  }
+
+  location.href = `settings.html?agent=${encodeURIComponent(agentId)}`;
+}
+
+/* Asks the provider whether the connection still works right now,
+   rather than trusting a flag set when it was first made. */
+async function checkNow(channel, btn) {
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Checking…';
+  try {
+    const adapterId = channel === 'phone' ? 'voice' : channel;
+    const h = await api(`/channels/${adapterId}/health/${agentId}`, { method: 'POST' });
+    btn.textContent = h.ok ? 'Working' : 'Not working';
+  } catch (err) {
+    btn.textContent = 'Check failed';
+  }
+  setTimeout(() => { btn.textContent = original; btn.disabled = false; load(); loadLog(); }, 1800);
+}
+
+/* =====================================================================
+   "WHY NO REPLY?" — THE SCREEN THAT SHOULD HAVE EXISTED ALL ALONG
+
+   A connected channel can receive nothing at all, and every other
+   screen will still say Connected, honestly, because the message never
+   reached us: Meta did not send it. Before App Review, Meta only
+   delivers messages from people who have a role on your app, so
+   messaging from a second personal account produces total silence.
+
+   This asks the server to check everything that CAN be checked against
+   Meta, and to state the part that cannot.
+===================================================================== */
+async function whyNoReply(channel, btn) {
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Checking…';
+
+  const modal = document.getElementById('dep-modal');
+  const fields = document.getElementById('dm-fields');
+  document.getElementById('dm-title').textContent = 'Why no reply came back';
+  document.getElementById('dm-sub').textContent = channel;
+  document.getElementById('dm-can').innerHTML = '';
+  document.getElementById('dm-status').textContent = '';
+  document.getElementById('dm-go').style.display = 'none';
+  fields.innerHTML = '<p class="dm-note">Asking Meta…</p>';
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+
+  try {
+    /* The phone has its own check, because what stops a CALL is not
+       what stops a message: a carrier fetching call instructions from
+       an address that redirects, a number pointed at an old address, a
+       sleeping free-tier site that cannot answer within the two
+       seconds a carrier waits. */
+    const r = channel === 'phone'
+      ? await api(`/phone/readiness/${agentId}`)
+      : await api(`/channels/${channel}/readiness/${agentId}`);
+
+    const icon = { blocker: '✕', warning: '!', ok: '✓' };
+    const rows = (r.findings || []).map(f => `
+      <div class="wnr-row wnr-${f.level}">
+        <span class="wnr-mark">${icon[f.level] || '·'}</span>
+        <div class="wnr-body">
+          <div class="wnr-title">${escapeHtml(f.title)}</div>
+          <div class="wnr-detail">${escapeHtml(f.detail || '')}</div>
+          ${f.fix ? `<div class="wnr-fix"><b>What to do:</b> ${escapeHtml(f.fix)}</div>` : ''}
+        </div>
+      </div>`).join('');
+
+    const headline = r.blockers
+      ? `<p class="dm-note wnr-bad"><b>${r.blockers} thing${r.blockers === 1 ? '' : 's'} would stop a message
+          reaching your AI.</b> Each one is listed below with what to do about it.</p>`
+      : `<p class="dm-note wnr-good"><b>Everything we can check is in order.</b>
+          If a message still gets no reply, it is almost certainly the access level below — read that one
+          carefully, because nothing on this side can detect it.</p>`;
+
+    fields.innerHTML = headline + rows
+      + (r.callbackUrl
+        ? `<p class="dm-note">The address Meta should deliver to:<br><code>${escapeHtml(r.callbackUrl)}</code></p>`
+        : '');
+  } catch (err) {
+    fields.innerHTML = `<p class="dm-note wnr-bad">Could not run the check: ${escapeHtml(err.message || String(err))}</p>`;
+  }
+
+  btn.textContent = original;
+  btn.disabled = false;
+  loadLog();
+}
+
+async function loadLog() {
+  let events;
+  try { events = (await api(`/agents/${agentId}/integration-events?limit=25`)).events; }
+  catch { return; }
+  const list = document.getElementById('dep-log-list');
+  if (!events || !events.length) { list.innerHTML = '<div class="ch-log-empty">Nothing yet.</div>'; return; }
+  /* =====================================================================
+     A REFUSED ADDRESS IS A DECISION, NOT A LINE OF TEXT
+     ---------------------------------------------------------------------
+     THE OWNER'S REPORT quoted this log back: the chat loaded on their
+     site builder's sandbox address and was refused, because that
+     address is not the one they typed. The message told them to add it.
+
+     They cannot. A builder generates a new sandbox address every
+     session — the one in their message is a session id, a port and a
+     hash — so by the time they have read the line, it has changed.
+
+     The platform marks these events with what can be allowed, and the
+     buttons below turn the only useful decisions into one click each:
+     this exact address, or all of that builder's preview addresses
+     while they are building. Both go into the allowed list, where they
+     can be seen and removed.
+  ===================================================================== */
+  list.innerHTML = events.map((e) => {
+    /* The platform says what can be allowed; this turns each one into a
+       button. Carried as data rather than parsed out of the sentence —
+       the first attempt put markers in the text and they were cut off
+       by the length limit, silently. */
+    const can = Array.isArray(e.allow) ? e.allow.filter(a => a && a.domain) : [];
+    const buttons = can.length ? `
+      <div class="ch-log-actions" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+        ${can.map((a, n) => `<button class="btn btn-${n ? 'primary' : 'secondary'} btn-sm"
+          data-allow="${escapeHtml(a.domain)}">${escapeHtml(a.label || ('Allow ' + a.domain))}</button>`).join('')}
+      </div>` : '';
+    return `
+    <div class="ch-log-row">
+      <span class="ch-log-dot ${e.ok ? 'ok' : 'bad'}"></span>
+      <span class="ch-log-when">${new Date(e.at).toLocaleString()}</span>
+      <span class="ch-log-what"><b>${escapeHtml(e.channel)}</b> ${escapeHtml(e.type)}</span>
+      <span class="ch-log-detail">${escapeHtml(e.detail || (e.ok ? 'Succeeded' : 'Failed'))}${buttons}</span>
+    </div>`;
+  }).join('');
+
+  list.querySelectorAll('[data-allow]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const domain = btn.getAttribute('data-allow');
+      const was = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Allowing…';
+      try {
+        const site = (lastConnections || []).find(c => c.channel === 'website');
+        if (!site) throw new Error('Connect your website first.');
+        await api(`/agents/${agentId}/connections/${site.id}/domains`, {
+          method: 'POST', body: { domain },
+        });
+        btn.textContent = 'Allowed — reload your site';
+        /* The card's own state is now out of date. */
+        load();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = was;
+        alert(err.message);
+      }
+    });
+  });
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+document.getElementById('dm-close').addEventListener('click', closeModal);
+/* =====================================================================
+   ONE BUTTON, ONE JOB AT A TIME
+   ---------------------------------------------------------------------
+   THE OWNER'S REPORT: "I paste my site address, click copy code, and in
+   red it says please fill in [my address]. Then it stays on finishing
+   setup."
+
+   This dialog is shared by every channel and every panel, and its one
+   button was bound HERE, once, with addEventListener — while each panel
+   that reuses the button also set `.onclick`. Setting `.onclick` does
+   not replace a listener added with addEventListener. Both ran, on
+   every click.
+
+   So pressing "Copy code" on the install panel ALSO ran the connect
+   form's validation. That validation looks at every input in the fields
+   area — on that panel the "add another website" box, normally empty —
+   and names the missing one by reading the element just before it,
+   which is the list of addresses already allowed. Hence the owner's own
+   address, in red, telling them to fill in what they had just filled
+   in.
+
+   And when that box was not empty it was worse: the same stray handler
+   ran the whole connect flow again and opened a SECOND website
+   connection with no address on it. The card the owner was watching
+   then sat on "Finishing setup" for ever, because the connection being
+   set up was no longer the one in front of them.
+
+   The button now has exactly one handler, swapped by whichever panel
+   owns the dialog. `setButton` is the only way to change it, so the two
+   cannot drift apart again. */
+function setButton(label, handler) {
+  const btn = document.getElementById('dm-go');
+  if (!btn) return null;
+  /* Replacing the node drops every listener attached to the old one,
+     whichever way it was attached. */
+  const fresh = btn.cloneNode(true);
+  fresh.textContent = label;
+  fresh.disabled = false;
+  fresh.style.display = '';
+  fresh.onclick = handler;
+  btn.parentNode.replaceChild(fresh, btn);
+  return fresh;
+}
+
+setButton('Continue', go);
+document.getElementById('log-refresh').addEventListener('click', loadLog);
+
+/* The authorisation popup tells us when it is done, so the page
+   updates without the customer refreshing. */
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.source === 'hirealien-oauth') load();
+});
+
+(async function init() {
+  /* See LEAVING_FOR_LOGIN at the top of this script. */
+  if (LEAVING_FOR_LOGIN) return;
+
+  try {
+    const { agent } = await api(`/agents/${agentId}`);
+    document.getElementById('agent-name').textContent = 'Deploy ' + agent.name;
+  } catch { /* the connections call will surface any real problem */ }
+  await load();
+  await loadLog();
+
+  /* While anything is mid-authorisation, poll — an OAuth flow finishes
+     on the server, not in this tab. */
+  setInterval(() => { if (!document.hidden) load(); }, 8000);
+})();
+</script>
+</body>
+</html>

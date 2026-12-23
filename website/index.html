@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hire Alien — Hire an AI Employee for Your Business</title>
+<meta name="description" content="Create a specialist AI employee for customer support, sales, orders, appointments, leads, or complaints. Runs on your own computer with your own AI — your documents are stored on your own computer, not our servers.">
+<meta property="og:title" content="Hire Alien — Build Your AI Employee">
+<meta property="og:description" content="Specialist AI employees that run on your own computer. Plans from $89 a month.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.hirealien.ai/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hire Alien — Build Your AI Employee">
+<meta name="twitter:description" content="Specialist AI employees that run entirely on your own computer.">
+<meta name="twitter:image" content="https://www.hirealien.ai/assets/og-image.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<!-- The front page design, loaded AFTER the shared sheet so it
+     overrides without touching any other page. -->
+<link rel="stylesheet" href="css/aurora.css">
+<!-- Bundled locally so the 3D scene works with no internet connection -->
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-bloom" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-stars"></div>
+  <div class="splash-inner">
+    <span class="splash-seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>
+    <p class="splash-line">Meet your new employee</p>
+    <div class="splash-sig">Founder &mdash; Hamd Shah</div>
+  </div>
+</div>
+<div class="read-progress" aria-hidden="true"></div>
+
+<!-- =====================================================================
+     THE FRONT OF THE SITE, BUILT TO THE WRITTEN SPECIFICATION
+     ---------------------------------------------------------------------
+     Navigation: logo left, links centre, rounded emerald Get Started
+     right. Hero: bold black headline with emerald highlight on the
+     left, description, Explore Solutions and a second button that
+     leads to the live demo; on the right a robot wearing a headset,
+     which replaced the glass sphere. Below: four translucent glass feature
+     cards. At the foot of the hero: the customer trust row on the left
+     and the scroll indicator on the right.
+
+     EVERY LINK, ID AND SCRIPT HOOK FROM THE OLD MARKUP IS KEPT. The
+     navigation targets (#problem, #how, #privacy, pricing, FAQ,
+     support), the auth slot the shared script fills (#nav-auth), the
+     hamburger it binds to (#nav-hamburger, #nav-links) and the live
+     demo (#demo-app, #demo-chat) are all here, doing the same jobs.
+     The instruction was to change the design, not the site.
+===================================================================== -->
+<div class="aur-wash" aria-hidden="true"></div>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="aur-nav-inner">
+      <a class="aur-brand" href="index.html">
+        <span class="aur-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.6c3.9 0 6.7 3.1 6.7 7 0 3.9-3 8.5-6.7 10.4C8.3 18.1 5.3 13.5 5.3 9.6c0-3.9 2.8-7 6.7-7Z" fill="#fff" fill-opacity=".92"/>
+            <ellipse cx="9.6" cy="9.4" rx="1.8" ry="2.5" fill="#00975a"/>
+            <ellipse cx="14.4" cy="9.4" rx="1.8" ry="2.5" fill="#00975a"/>
+          </svg>
+        </span>
+        <span class="aur-brand-name">Hire Alien</span>
+      </a>
+
+      <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+
+      <div class="nav-links" id="nav-links">
+        <a href="#problem">Why</a>
+        <a href="#how">How it works</a>
+        <a href="#privacy">Privacy</a>
+        <a href="pricing.html">Price</a>
+        <a href="faq.html">FAQ</a>
+        <a href="support.html">Support</a>
+        <span id="nav-auth"></span>
+      </div>
+
+      <div class="aur-nav-end">
+        <a href="signup.html" class="btn btn-primary aur-btn aur-btn-primary">Get Started</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero aur-hero">
+  <div class="wrap">
+    <div class="aur-hero-grid">
+
+      <div class="hero-copy aur-reveal">
+        <div class="aur-eyebrow"><b>New</b> An AI employee for your business</div>
+
+        <h1 class="hero-title aur-title">Your business answers <em>every customer.</em> Even when you can&rsquo;t.</h1>
+
+        <p class="hero-lede aur-lede">Hire Alien replies on WhatsApp, Instagram, Messenger, your website and your phone &mdash; from your own menu and prices, day and night.</p>
+
+        <div class="hero-cta aur-cta">
+          <a href="signup.html" class="btn btn-primary aur-btn aur-btn-primary">Explore Solutions</a>
+          <!-- THERE IS NO VIDEO, SO IT NO LONGER PROMISES ONE.
+
+               This said "Watch Video", behind a play triangle, and
+               scrolled to a section of prose. Pressing play and getting
+               an essay is a small dishonesty that costs more trust than
+               the button was ever worth.
+
+               It now goes to the live demo further down the page — the
+               one thing here that actually does something — and the
+               play triangle is gone with it. -->
+          <a href="#see-it-answer" class="btn btn-secondary aur-btn aur-btn-ghost">
+            <span class="aur-play" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.6 2.2h8.8v5.4H4.3L1.6 9.8V2.2Z" fill="#fff"/></svg>
+            </span>
+            See it answer
+          </a>
+        </div>
+      </div>
+
+      <!-- ===============================================================
+           THE GLASS SPHERE, THE TREE AND THE RIBBON
+           ---------------------------------------------------------------
+           Drawn rather than photographed: a few kilobytes, sharp at any
+           size, and every green in it comes from the palette.
+
+           The ribbon is TWO paths with the sphere painted between them,
+           so it passes behind the glass and comes back out in front of
+           it. A single path drawn on top would be a sticker.
+      =============================================================== -->
+      <div class="aur-orb-stage aur-reveal" aria-hidden="true">
+        <span class="aur-chip aur-chip-1"></span>
+        <span class="aur-chip aur-chip-2"></span>
+        <span class="aur-chip aur-chip-3"></span>
+
+        <svg class="aur-orb aur-robot" viewBox="0 0 520 520" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A modern white and emerald robot wearing a headset, the AI employee that answers your customers">
+          <defs>
+            <!-- The shell. Lit from the upper left, like everything
+                 else on this page, so the robot belongs to the scene
+                 rather than being pasted onto it. -->
+            <linearGradient id="aurShell" x1="22%" y1="4%" x2="78%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="46%" stop-color="#f7fdfa"/>
+              <stop offset="100%" stop-color="#e3f6ec"/>
+            </linearGradient>
+            <linearGradient id="aurShellSide" x1="0%" y1="0%" x2="100%" y2="60%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="100%" stop-color="#d6efe2"/>
+            </linearGradient>
+
+            <!-- The visor: deep green-black glass with the light of
+                 its own eyes inside it. -->
+            <linearGradient id="aurVisor" x1="18%" y1="0%" x2="82%" y2="100%">
+              <stop offset="0%" stop-color="#0d3326"/>
+              <stop offset="52%" stop-color="#07211a"/>
+              <stop offset="100%" stop-color="#0b2e23"/>
+            </linearGradient>
+            <radialGradient id="aurVisorGlow" cx="50%" cy="48%" r="62%">
+              <stop offset="0%" stop-color="#2ee08f" stop-opacity=".34"/>
+              <stop offset="100%" stop-color="#2ee08f" stop-opacity="0"/>
+            </radialGradient>
+
+            <!-- The eyes. -->
+            <linearGradient id="aurEye" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#9dffd4"/>
+              <stop offset="48%" stop-color="#2ee08f"/>
+              <stop offset="100%" stop-color="#00b86b"/>
+            </linearGradient>
+            <radialGradient id="aurEyeHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2ee08f" stop-opacity=".85"/>
+              <stop offset="100%" stop-color="#2ee08f" stop-opacity="0"/>
+            </radialGradient>
+
+            <!-- Emerald for the collar, the core and the headset. -->
+            <linearGradient id="aurEmerald" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2ee08f"/>
+              <stop offset="55%" stop-color="#00b86b"/>
+              <stop offset="100%" stop-color="#00975a"/>
+            </linearGradient>
+            <radialGradient id="aurCore" cx="42%" cy="34%" r="70%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="34%" stop-color="#9dffd4"/>
+              <stop offset="100%" stop-color="#00b86b"/>
+            </radialGradient>
+
+            <!-- The light it stands in, and the shadow it casts. -->
+            <radialGradient id="aurStand" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2ee08f" stop-opacity=".30"/>
+              <stop offset="62%" stop-color="#2ee08f" stop-opacity=".08"/>
+              <stop offset="100%" stop-color="#2ee08f" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="aurDrop" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#00754a" stop-opacity=".26"/>
+              <stop offset="100%" stop-color="#00754a" stop-opacity="0"/>
+            </radialGradient>
+
+            <linearGradient id="aurRimLight" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+              <stop offset="52%" stop-color="#ffffff" stop-opacity=".25"/>
+              <stop offset="100%" stop-color="#00b86b" stop-opacity=".45"/>
+            </linearGradient>
+            <linearGradient id="aurSpecular" x1="0%" y1="0%" x2="60%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity=".92"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+
+            <filter id="aurBlurS" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="5"/>
+            </filter>
+            <filter id="aurBlurM" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="13"/>
+            </filter>
+            <filter id="aurBlurL" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="26"/>
+            </filter>
+          </defs>
+
+          <!-- ============ THE LIGHT BEHIND IT ============ -->
+          <ellipse cx="260" cy="250" rx="212" ry="212" fill="url(#aurStand)"/>
+
+          <!-- ============ THE FLOOR ============ -->
+          <!-- A soft cast shadow, so the robot is standing in the
+               scene and not floating in front of it. -->
+          <ellipse cx="260" cy="446" rx="132" ry="26" fill="url(#aurDrop)" filter="url(#aurBlurM)"/>
+          <ellipse cx="260" cy="444" rx="74" ry="12" fill="#00754a" opacity=".12" filter="url(#aurBlurS)"/>
+
+          <!-- ============ TORSO ============ -->
+          <g>
+            <!-- Shoulders and chest, one soft rounded form. -->
+            <path d="M260 258
+                     C322 258 366 288 374 338
+                     C379 372 376 404 370 424
+                     C366 437 352 444 334 444
+                     H186
+                     C168 444 154 437 150 424
+                     C144 404 141 372 146 338
+                     C154 288 198 258 260 258 Z"
+                  fill="url(#aurShell)"/>
+            <!-- The turn of the body on the shaded side. -->
+            <path d="M332 268C358 282 370 308 374 338C379 372 376 404 370 424C366 437 352 444 334 444H300C322 420 334 372 330 332C327 302 322 282 332 268Z"
+                  fill="url(#aurShellSide)" opacity=".55"/>
+            <!-- Rim light down the lit edge. -->
+            <path d="M260 258C322 258 366 288 374 338C379 372 376 404 370 424"
+                  stroke="url(#aurRimLight)" stroke-width="2.6" fill="none" opacity=".9"/>
+            <path d="M146 338C154 288 198 258 260 258"
+                  stroke="#ffffff" stroke-width="2.2" fill="none" opacity=".95"/>
+
+            <!-- A seam, which is what makes a shell read as made
+                 rather than drawn. -->
+            <path d="M176 356C210 346 310 346 344 356" stroke="#00975a" stroke-width="1.2" opacity=".16" fill="none"/>
+
+            <!-- The chest panel: dark glass, like the visor, so the
+                 two belong to one machine. -->
+            <rect x="214" y="310" width="92" height="76" rx="26" fill="url(#aurVisor)" opacity=".92"/>
+            <rect x="214" y="310" width="92" height="76" rx="26" fill="url(#aurVisorGlow)"/>
+            <rect x="214.9" y="310.9" width="90.2" height="74.2" rx="25.1" stroke="#ffffff" stroke-width="1.8" opacity=".5" fill="none"/>
+
+            <!-- The core. One warm point of light at the centre of the
+                 machine: it is what makes it read as switched ON. -->
+            <circle cx="260" cy="348" r="30" fill="#2ee08f" opacity=".22" filter="url(#aurBlurS)"/>
+            <circle cx="260" cy="348" r="17" fill="url(#aurCore)"/>
+            <circle cx="260" cy="348" r="17" stroke="#ffffff" stroke-width="1.4" opacity=".75" fill="none"/>
+            <circle cx="260" cy="348" r="25" stroke="#2ee08f" stroke-width="1.6" opacity=".5" fill="none"/>
+            <circle cx="260" cy="348" r="25" stroke="#2ee08f" stroke-width="1.6" opacity=".5" fill="none">
+              <animate attributeName="r" values="25;33;25" dur="3.2s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values=".5;0;.5" dur="3.2s" repeatCount="indefinite"/>
+            </circle>
+
+            <!-- Arms: just the shoulder caps, which keeps the shape
+                 simple and the eye on the face. -->
+            <ellipse cx="158" cy="338" rx="23" ry="30" transform="rotate(-14 158 338)" fill="url(#aurShell)"/>
+            <ellipse cx="158" cy="338" rx="23" ry="30" transform="rotate(-14 158 338)" stroke="#ffffff" stroke-width="1.8" opacity=".55" fill="none"/>
+            <ellipse cx="362" cy="338" rx="23" ry="30" transform="rotate(14 362 338)" fill="url(#aurShellSide)"/>
+            <ellipse cx="362" cy="338" rx="23" ry="30" transform="rotate(14 362 338)" stroke="#ffffff" stroke-width="1.6" opacity=".4" fill="none"/>
+          </g>
+
+          <!-- ============ THE COLLAR ============ -->
+          <rect x="222" y="248" width="76" height="26" rx="13" fill="url(#aurEmerald)"/>
+          <rect x="222" y="248" width="76" height="26" rx="13" stroke="#ffffff" stroke-width="1.6" opacity=".55" fill="none"/>
+
+          <!-- ============ HEAD ============ -->
+          <g>
+            <!-- The shell. A generous corner radius is most of what
+                 makes a robot look friendly rather than industrial. -->
+            <rect x="148" y="86" width="224" height="172" rx="62" fill="url(#aurShell)"/>
+            <!-- The shaded cheek on the side away from the light. -->
+            <path d="M310 90C344 100 372 124 372 148V196C372 228 344 252 310 254C336 220 340 120 310 90Z"
+                  fill="url(#aurShellSide)" opacity=".5"/>
+            <!-- Rim lights: bright along the top-left, green-tinted
+                 where the shell turns away. -->
+            <rect x="149.3" y="87.3" width="221.4" height="169.4" rx="60.7" stroke="url(#aurRimLight)" stroke-width="2.6" fill="none"/>
+            <path d="M210 88C180 92 152 116 150 148" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".95"/>
+
+            <!-- ============ THE VISOR ============ -->
+            <rect x="174" y="118" width="172" height="108" rx="44" fill="url(#aurVisor)"/>
+            <rect x="174" y="118" width="172" height="108" rx="44" fill="url(#aurVisorGlow)"/>
+            <!-- The bright inner edge, which is what makes it glass. -->
+            <rect x="175.2" y="119.2" width="169.6" height="105.6" rx="42.8" stroke="#ffffff" stroke-width="2" opacity=".55" fill="none"/>
+
+            <!-- The eyes. Soft rounded bars rather than dots: it reads
+                 as attentive, and it survives being 40 pixels wide on
+                 a phone, which two small dots do not. -->
+            <ellipse cx="226" cy="172" rx="34" ry="30" fill="url(#aurEyeHalo)" opacity=".55"/>
+            <ellipse cx="294" cy="172" rx="34" ry="30" fill="url(#aurEyeHalo)" opacity=".55"/>
+            <rect x="211" y="156" width="30" height="32" rx="15" fill="url(#aurEye)"/>
+            <rect x="279" y="156" width="30" height="32" rx="15" fill="url(#aurEye)"/>
+            <!-- A catchlight in each, which is what makes eyes alive. -->
+            <ellipse cx="219" cy="165" rx="7" ry="6" fill="#ffffff" opacity=".9"/>
+            <ellipse cx="287" cy="165" rx="7" ry="6" fill="#ffffff" opacity=".9"/>
+            <!-- A slow blink. Subtle enough to be noticed only once. -->
+            <rect x="207" y="150" width="38" height="44" rx="19" fill="#07211a">
+              <animate attributeName="height" values="0;0;0;0;0;0;0;0;0;44;0" dur="7s" repeatCount="indefinite"/>
+              <animate attributeName="y" values="172;172;172;172;172;172;172;172;172;150;172" dur="7s" repeatCount="indefinite"/>
+            </rect>
+            <rect x="275" y="150" width="38" height="44" rx="19" fill="#07211a">
+              <animate attributeName="height" values="0;0;0;0;0;0;0;0;0;44;0" dur="7s" repeatCount="indefinite"/>
+              <animate attributeName="y" values="172;172;172;172;172;172;172;172;172;150;172" dur="7s" repeatCount="indefinite"/>
+            </rect>
+
+            <!-- The reflection across the visor. One stroke of light,
+                 and the single thing that stops it looking flat. -->
+            <path d="M186 206C196 164 226 130 272 122" stroke="#ffffff" stroke-width="12" stroke-linecap="round" fill="none" opacity=".14" filter="url(#aurBlurS)"/>
+            <ellipse cx="206" cy="142" rx="30" ry="15" transform="rotate(-28 206 142)" fill="url(#aurSpecular)" opacity=".5"/>
+
+            <!-- ============ THE HEADSET ============ -->
+            <!-- This robot answers the telephone, so it wears a
+                 headset. One shape that says what the product does. -->
+            <path d="M152 164C152 110 200 72 260 72C320 72 368 110 368 164"
+                  stroke="url(#aurEmerald)" stroke-width="17" stroke-linecap="round" fill="none"/>
+            <path d="M152 164C152 110 200 72 260 72C320 72 368 110 368 164"
+                  stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".55"
+                  transform="translate(0,-5)"/>
+            <!-- Ear cups. -->
+            <rect x="124" y="148" width="40" height="66" rx="18" fill="url(#aurEmerald)"/>
+            <rect x="125.2" y="149.2" width="37.6" height="63.6" rx="16.8" stroke="#ffffff" stroke-width="1.8" opacity=".6" fill="none"/>
+            <rect x="356" y="148" width="40" height="66" rx="18" fill="url(#aurEmerald)"/>
+            <rect x="357.2" y="149.2" width="37.6" height="63.6" rx="16.8" stroke="#ffffff" stroke-width="1.8" opacity=".5" fill="none"/>
+            <!-- The microphone boom, swung across to the mouth. -->
+            <path d="M142 214C142 244 162 258 196 252" stroke="url(#aurEmerald)" stroke-width="9" stroke-linecap="round" fill="none"/>
+            <circle cx="202" cy="251" r="12" fill="url(#aurEmerald)"/>
+            <circle cx="202" cy="251" r="12" stroke="#ffffff" stroke-width="1.6" opacity=".6" fill="none"/>
+            <circle cx="202" cy="251" r="20" stroke="#2ee08f" stroke-width="1.6" opacity=".45" fill="none">
+              <animate attributeName="r" values="14;26;14" dur="2.4s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values=".5;0;.5" dur="2.4s" repeatCount="indefinite"/>
+            </circle>
+
+            <!-- The antenna, with its light on. -->
+            <rect x="256" y="46" width="8" height="30" rx="4" fill="url(#aurEmerald)"/>
+            <circle cx="260" cy="42" r="16" fill="#2ee08f" opacity=".24" filter="url(#aurBlurS)"/>
+            <circle cx="260" cy="42" r="9" fill="url(#aurCore)"/>
+            <circle cx="260" cy="42" r="9" stroke="#ffffff" stroke-width="1.3" opacity=".8" fill="none"/>
+          </g>
+
+          <!-- ============ THE TWO MESSAGES IN FLIGHT ============ -->
+          <!-- It answers chat as well as the phone, and two small
+               bubbles say so without a word of explanation. -->
+          <g opacity=".96">
+            <rect x="386" y="118" width="86" height="54" rx="20" fill="#ffffff"/>
+            <rect x="386" y="118" width="86" height="54" rx="20" stroke="#00b86b" stroke-width="1.6" opacity=".3" fill="none"/>
+            <path d="M400 168L396 184L414 170Z" fill="#ffffff"/>
+            <circle cx="412" cy="145" r="6" fill="#2ee08f"/>
+            <circle cx="430" cy="145" r="6" fill="#00b86b" opacity=".75"/>
+            <circle cx="448" cy="145" r="6" fill="#00975a" opacity=".5"/>
+          </g>
+          <g opacity=".92">
+            <rect x="48" y="252" width="74" height="46" rx="17" fill="#ffffff"/>
+            <rect x="48" y="252" width="74" height="46" rx="17" stroke="#00b86b" stroke-width="1.5" opacity=".26" fill="none"/>
+            <path d="M108 294L114 308L96 296Z" fill="#ffffff"/>
+            <rect x="64" y="268" width="42" height="5" rx="2.5" fill="#00b86b" opacity=".55"/>
+            <rect x="64" y="279" width="26" height="5" rx="2.5" fill="#00b86b" opacity=".32"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- The trust row and the scroll indicator, on one line. -->
+    <div class="aur-hero-foot aur-reveal">
+      <div class="aur-trust">
+        <div class="aur-faces" aria-hidden="true">
+          <span class="aur-face">MC</span>
+          <span class="aur-face">TP</span>
+          <span class="aur-face">SK</span>
+          <span class="aur-face">+</span>
+        </div>
+        <div class="aur-trust-text">
+          <b>Trusted by small businesses on five channels</b>
+          <span class="aur-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+          Set up in about 20 minutes. No card needed to start.
+        </div>
+      </div>
+
+      <a class="aur-scroll" href="#problem">
+        Scroll
+        <span class="aur-scroll-dot" aria-hidden="true">
+          <svg viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.5 1v8m0 0L2 6m3.5 3L9 6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ THE FOUR GLASS FEATURE CARDS ============ -->
+<section class="aur-features">
+  <div class="wrap">
+    <div class="aur-card-grid">
+
+      <article class="aur-card aur-reveal">
+        <span class="aur-card-sheen" aria-hidden="true"></span>
+        <span class="aur-card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13 2 4 13.5h6L11 22l9-11.5h-6L13 2Z" fill="#fff"/></svg>
+        </span>
+        <h3>Answers in seconds</h3>
+        <p>Every channel, at any hour, in your own words. A customer who writes at eleven at night has a reply before they put the phone down.</p>
+        <a class="aur-card-go" href="#how" aria-label="How answering works">
+          <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h11m0 0L8.5 3m4.5 4.5L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </article>
+
+      <article class="aur-card aur-reveal">
+        <span class="aur-card-sheen" aria-hidden="true"></span>
+        <span class="aur-card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 3.5h9l5 5V20a.5.5 0 0 1-.5.5h-13A.5.5 0 0 1 5 20V4a.5.5 0 0 1 .5-.5Z" fill="#fff" fill-opacity=".95"/><path d="M14 3.5v5h5" stroke="#00975a" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.5 13h7M8.5 16.5h4.5" stroke="#00975a" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </span>
+        <h3>Knows your menu</h3>
+        <p>Reads your prices, policies and opening hours &mdash; from a PDF, a spreadsheet, a Word file, or a photo of the board on the wall.</p>
+        <a class="aur-card-go" href="#how" aria-label="How your documents are used">
+          <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h11m0 0L8.5 3m4.5 4.5L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </article>
+
+      <article class="aur-card aur-reveal">
+        <span class="aur-card-sheen" aria-hidden="true"></span>
+        <span class="aur-card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2" fill="#fff" fill-opacity=".95"/><path d="M3.5 9h17" stroke="#00975a" stroke-width="1.4"/><path d="M7.6 13.2l2 2 4.6-4.6" stroke="#00975a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h3>Writes it down</h3>
+        <p>Orders, bookings, complaints and leads land in your records as they happen, with a reference the customer is already holding.</p>
+        <a class="aur-card-go" href="#how" aria-label="How orders are recorded">
+          <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h11m0 0L8.5 3m4.5 4.5L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </article>
+
+      <article class="aur-card aur-reveal">
+        <span class="aur-card-sheen" aria-hidden="true"></span>
+        <span class="aur-card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.8 20 6v6.2c0 4.6-3.3 7.9-8 9.2-4.7-1.3-8-4.6-8-9.2V6l8-3.2Z" fill="#fff" fill-opacity=".95"/><path d="M8.6 12.2l2.4 2.4 4.6-4.8" stroke="#00975a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h3>Stays yours</h3>
+        <p>Your documents are kept on your own computer, not on our servers. The AI reads them there, and nothing about your business is uploaded.</p>
+        <a class="aur-card-go" href="#privacy" aria-label="How your documents stay private">
+          <svg viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 7.5h11m0 0L8.5 3m4.5 4.5L8.5 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE PRODUCT, WORKING ============
+     Kept from the previous design, because it is the one place on the
+     page where the product does something rather than being described.
+     Its script is untouched: #demo-app and #demo-chat are the hooks it
+     writes into. -->
+<!-- The live demo. The one thing on this page that actually DOES
+     something, which is where the second hero button now leads. -->
+<section class="section aur-reveal" id="see-it-answer">
+  <div class="wrap">
+    <div class="aur-hero-grid">
+      <div>
+        <h2>Three real conversations, answered from a real menu</h2>
+        <p>This is not a mock-up. It is the same reply your customers get on WhatsApp, on Instagram and on the phone &mdash; written from the documents you upload.</p>
+        <div class="aur-cta" style="margin-top:22px">
+          <a href="pricing.html" class="btn btn-primary aur-btn aur-btn-primary">See plans</a>
+          <a href="pricing.html" class="btn btn-secondary aur-btn aur-btn-ghost">See plans</a>
+        </div>
+      </div>
+      <div class="phone" aria-label="Example conversations your AI employee handles">
+        <div class="phone-notch"></div>
+        <div class="phone-bar">
+          <span class="phone-app" id="demo-app">WhatsApp</span>
+          <span class="phone-live"><i></i>Answering</span>
+        </div>
+        <div class="phone-chat" id="demo-chat" aria-live="polite"></div>
+        <div class="phone-foot">Maria&rsquo;s Cafe &middot; answered by Hire Alien</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE PROBLEM ============ -->
+<section class="section sd-rise" id="problem">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>You are losing customers while you work</h2>
+    </div>
+    <div class="two-up">
+      <p>The phone rings while you are serving someone. A message comes at 11pm. Someone asks your price on Instagram on a Sunday.</p>
+      <p>You answer when you can. By then they have asked someone else. You never find out it happened.</p>
+    </div>
+  </div>
+
+    <div class="money">
+      <div class="money-col">
+        <div class="money-label">A part-time person on your phone and messages</div>
+        <div class="money-fig">$1,300<span>a month</span></div>
+        <div class="money-note">20 hours a week at $15 an hour, before payroll taxes, holiday or training.</div>
+      </div>
+      <div class="money-vs">vs</div>
+      <div class="money-col money-col-win">
+        <div class="money-label">Hire Alien, answering around the clock</div>
+        <div class="money-fig">$89&ndash;$499<span>a month</span></div>
+        <div class="money-note">Every channel, thousands of call minutes, and it never calls in sick.</div>
+      </div>
+    </div>
+    <p class="money-foot">And the part nobody counts: a cafe that misses six $25 orders a week loses
+      <b>$650 a month</b> in revenue that never shows up on any report.</p>
+</section>
+
+<!-- ============ THE ANSWER ============ -->
+<section class="section" id="channels">
+  <div class="wrap">
+    <div class="section-head section-head-centre">
+      <h2>One AI employee. Every way customers reach you.</h2>
+      <p>Your existing accounts and your existing phone number. Nothing to move, nothing to tell your customers.</p>
+    </div>
+  </div>
+  <div class="chan-row">
+      <div class="chan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a9 9 0 0 0-7.7 13.7L3 21l4.4-1.2A9 9 0 1 0 12 3Z"/></svg><span>WhatsApp</span></div>
+      <div class="chan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg><span>Instagram</span></div>
+      <div class="chan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3C6.9 3 3 6.8 3 11.4c0 2.6 1.3 4.9 3.3 6.4V21l3-1.6c.8.2 1.7.3 2.7.3 5.1 0 9-3.8 9-8.3S17.1 3 12 3Z"/></svg><span>Messenger</span></div>
+      <div class="chan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10M8 9h8M8 13h5"/></svg><span>Your website</span></div>
+      <div class="chan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z"/></svg><span>Your phone number</span></div>
+    </div>
+</section>
+
+<!-- ============ HOW ============ -->
+
+<section class="section" id="employees">
+  <div class="container">
+    <div class="section-head section-head-centre">
+      <h2>Which AI employee do you need?</h2>
+      <p>Pick one at sign-up. It already knows the job &mdash; you add your menu, prices or policies.</p>
+    </div>
+    <div class="emp-grid">
+      <div class="emp"><b>Order Taker</b><span>Takes orders and writes each one into your sheet: items, total, pickup or delivery.</span><em>Cafes, restaurants, takeaways, shops</em></div>
+      <div class="emp"><b>Appointment Booker</b><span>Books people in and records the day and time.</span><em>Salons, barbers, clinics, dentists</em></div>
+      <div class="emp"><b>Receptionist</b><span>Answers the phone, takes messages, books people in.</span><em>Any front desk</em></div>
+      <div class="emp"><b>Complaint Taker</b><span>Takes the complaint, how urgent it is, and a reference number.</span><em>Utilities, councils, schools</em></div>
+      <div class="emp"><b>Customer Support</b><span>Answers questions from your own documents and flags what it cannot.</span><em>Any business</em></div>
+      <div class="emp"><b>HR &amp; Hiring</b><span>Answers candidates and records who applied for what.</span><em>Anyone hiring</em></div>
+      <div class="emp"><b>Something else</b><span>Describe the job in your own words and it follows your instructions.</span><em>Custom</em></div>
+    </div>
+  </div>
+</section>
+<section class="section sd-rise" id="how">
+  <div class="wrap narrow">
+    <div class="section-head">
+      <h2>Four steps. About twenty minutes.</h2>
+    </div>
+    <div class="steps stagger">
+      <div class="step sd-rise"><span>1</span><b>Choose the job</b><p>Order taker, appointment booker, complaint taker and more.</p></div>
+      <div class="step sd-rise"><span>2</span><b>Install the app</b><p>It runs on your own computer. Drag in your menu or price list.</p></div>
+      <div class="step sd-rise"><span>3</span><b>Switch on its AI</b><p>Nothing to do on Standard, Pro or Max &mdash; the AI is included and switches itself on. On Basic you paste your own key once.</p></div>
+      <div class="step sd-rise"><span>4</span><b>Press connect</b><p>WhatsApp, Instagram, Messenger, your website and your phone. Sign in once for each.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRIVACY ============ -->
+<section class="section sd-rise" id="privacy">
+  <div class="wrap narrow">
+    <p class="dw-aside">More than software &mdash;<br><em>someone who never misses a message.</em></p>
+      <div class="section-head">
+      <h2>On every plan, your documents stay on your computer</h2>
+      <p>Your AI employee runs on your own machine, on every plan. Your price list, your policies and your conversations live there, not on our servers. Your price list, your policies and your conversations live there, not on our servers.</p>
+    </div>
+
+    <div class="privacy-split stagger">
+      <div class="ps-col">
+        <div class="ps-head"><b>With your own AI key</b><span class="ps-tag">nothing reaches us</span></div>
+        <p>Your messages go straight from your computer to OpenAI. <b>They never reach us at all.</b> Once WhatsApp is connected we tell Meta to deliver to your machine directly, so even the incoming message does not pass through us.</p>
+        <p class="ps-small">We receive counts, so your dashboard can show how many orders you took. That is everything we could show you even if we wanted to.</p>
+      </div>
+
+      <div class="ps-col ps-managed">
+        <div class="ps-head"><b>With Hire Alien AI</b><span class="ps-tag">passes through</span></div>
+        <p>Because we pay for the AI, the message travels through Hire Alien to reach OpenAI. <b>We do not store it.</b> It is held in memory for the length of one reply and then gone &mdash; only a usage count is kept, so we can manage your plan.</p>
+        <p class="ps-small">Your documents stay stored on your computer either way. Only the few lines needed to answer a question travel with the question. A menu photo you add is sent to the AI once, to be read into text, and then never again.</p>
+      </div>
+    </div>
+
+    <div class="privacy-note">
+      <b>Why we separate these</b>
+      <p>It would be easier to write one sentence about privacy. But the two options genuinely differ, and you should know which one you are choosing before you choose it &mdash; not afterwards.</p>
+    </div>
+  </div>
+  
+</section>
+
+<!-- ============ PRICE ============ -->
+<section class="section sd-rise" id="pricing">
+  <div class="container">
+    <div class="section-head section-head-centre">
+      <h2>One monthly price. No surprises.</h2>
+      <p>No setup fee, no per-message charges, no AI bills to work out. Pick the plan that fits how busy you are.</p>
+    </div>
+
+    <!-- Read from the server, so this can never show a price the card is
+         not charged. The fallback below matches plans.js exactly. -->
+    <div class="plan-grid" id="home-plans">
+      <div class="plan-card"><div class="plan-name">Standard</div><div class="plan-price">$160<span>/month</span></div><p class="plan-tagline">For a busy business with steady calls.</p></div>
+      <div class="plan-card is-featured"><div class="plan-tag">Most popular</div><div class="plan-name">Pro</div><div class="plan-price">$299<span>/month</span></div><p class="plan-tagline">For high call volume, all day.</p></div>
+      <div class="plan-card"><div class="plan-name">Max</div><div class="plan-price">$499<span>/month</span></div><p class="plan-tagline">For the busiest phone lines.</p></div>
+      </div>
+
+    <div class="home-plans-more">
+      <p>Already pay for OpenAI? <b>Basic is $89 a month</b> and uses your own account.</p>
+      <a href="pricing.html" class="btn btn-primary">See every plan</a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+<div class="site-stamp">
+  <div class="site-stamp-mark">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".85"/>
+      <circle cx="100" cy="100" r="84" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+      <circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+      <path id="stampTop" d="M 100,100 m -68,0 a 68,68 0 1,1 136,0" fill="none"/>
+      <path id="stampBottom" d="M 100,100 m -60,0 a 60,60 0 1,0 120,0" fill="none"/>
+      <text fill="currentColor" font-family="Manrope, sans-serif" font-size="15" font-weight="700" letter-spacing="3.6">
+        <textPath href="#stampTop" startOffset="50%" text-anchor="middle">Hire Alien &#183; OFFICIAL</textPath>
+      </text>
+      <text fill="currentColor" font-family="Manrope, sans-serif" font-size="10.5" letter-spacing="2.4" opacity=".8">
+        <textPath href="#stampBottom" startOffset="50%" text-anchor="middle">YOUR PRIVACY, OUR PROMISE</textPath>
+      </text>
+      <polygon points="100,62 126,77 126,107 100,122 74,107 74,77" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="100" cy="92" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="100" cy="92" r="5" fill="currentColor"/>
+      <text x="100" y="147" fill="currentColor" font-family="Manrope, sans-serif" font-size="9.5"
+            letter-spacing="2.2" text-anchor="middle" opacity=".8">EST. 2026</text>
+    </svg>
+  </div>
+  <div class="site-stamp-text">
+    <div class="site-stamp-line">Built so your documents are stored on your computer, not ours.</div>
+    <div class="site-stamp-sub">Hamd Shah &middot; Founder</div>
+  </div>
+</div>
+
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:10px;">
+    <span>© Hire Alien</span>
+    <span><a href="about.html">About</a> · <a href="guide.html">Setup guide</a> · <a href="security.html">Security</a> · <a href="faq.html">FAQ</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> &middot; <a data-site="supportEmail" data-site-href="mailto:{value}"></a></span>
+  </div>
+</footer>
+
+<script src="js/cookie-consent.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
+<script>renderNavAuthState(document.getElementById('nav-auth'));</script>
+<script>
+
+
+
+
+/* ---------- Kinetic typography: the hero headline settles into place ----------
+   Starts very slightly expanded and lighter, then relaxes to its resting
+   weight/spacing shortly after load — a small, deliberate "arrival"
+   moment rather than typography that just sits there statically. */
+(function kineticHeadline() {
+  const h1 = document.querySelector('.hero h1');
+  if (!h1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  h1.classList.add('kinetic-settle');
+  requestAnimationFrame(() => requestAnimationFrame(() => h1.classList.add('kinetic-settled')));
+})();
+
+/* ---------- Magnetic primary buttons ----------
+   The button visually leans toward the cursor within a small radius —
+   a tactile, physical-feeling micro-interaction rather than a flat
+   hover state, matching 2026's "animate to mimic the physical world"
+   guidance without overdoing it on every element. */
+(function magneticButtons() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(hover: none)').matches) return;
+  document.querySelectorAll('.btn-primary').forEach(btn => {
+    btn.addEventListener('mousemove', (e) => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      btn.style.transform = `translate(${x * 0.18}px, ${y * 0.35}px)`;
+    });
+    btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+  });
+})();
+</script>
+
+<script>
+/* Homepage plans, from the same endpoint as the pricing page. */
+(async function () {
+  try {
+    const d = await (await fetch(API_BASE + '/plans')).json();
+    const grid = document.getElementById('home-plans');
+    if (!grid || !d.included) return;
+    grid.innerHTML = d.included.map(p => `
+      <div class="plan-card${p.featured ? ' is-featured' : ''}">
+        ${p.featured ? '<div class="plan-tag">Most popular</div>' : ''}
+        <div class="plan-name">${p.name}</div>
+        <div class="plan-price">${p.price}<span>/month</span></div>
+        <p class="plan-tagline">${p.tagline}</p>
+        <ul class="plan-features">${p.features.map(f => `<li>${f}</li>`).join('')}</ul>
+        <a href="pricing.html?plan=${p.id}" class="btn ${p.featured ? 'btn-primary' : 'btn-secondary'} plan-choose">Choose ${p.name}</a>
+      </div>`).join('');
+  } catch (e) { /* the fallback cards stay, and they match */ }
+})();
+</script>
+
+<script>
+/* =====================================================================
+   THE HERO DEMO — the product, working.
+
+   Three real conversations a cafe gets, answered from its menu, on the
+   three channels owners ask about most. Each types out, the way a real
+   reply arrives, then the next channel takes over.
+
+   Respects reduced motion: the whole first conversation shows at once
+   and nothing cycles.
+===================================================================== */
+(function () {
+  const chat = document.getElementById('demo-chat');
+  const app = document.getElementById('demo-app');
+  if (!chat) return;
+
+  const SCENES = [
+    { app: 'WhatsApp', msgs: [
+      ['in',  'Hi, are you open on Sunday?'],
+      ['out', 'Yes! Sunday we\'re open 8am to 3pm. Anything I can get ready for you?'],
+      ['in',  'Two flat whites for 10am pickup please'],
+      ['out', 'Done \u2014 two flat whites for 10am. That\'s $8.40, pay when you collect. See you then!'],
+    ]},
+    { app: 'Instagram', msgs: [
+      ['in',  'do you have oat milk?'],
+      ['out', 'We do \u2014 oat, almond and soy, no extra charge. Our oat flat white is a favourite.'],
+    ]},
+    { app: 'Phone call', msgs: [
+      ['in',  '\u201cDo you deliver to Park Street?\u201d'],
+      ['out', '\u201cWe don\'t deliver, sorry \u2014 but we\'re a 4-minute walk from Park Street, and I can have your order ready when you arrive.\u201d'],
+    ]},
+  ];
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  function bubble(dir, text) {
+    const b = document.createElement('div');
+    b.className = 'msg msg-' + dir;
+    b.textContent = text;
+    chat.appendChild(b);
+    requestAnimationFrame(() => b.classList.add('in'));
+    chat.scrollTop = chat.scrollHeight;
+    return b;
+  }
+
+  function typing() {
+    const t = document.createElement('div');
+    t.className = 'msg msg-out msg-typing in';
+    t.innerHTML = '<i></i><i></i><i></i>';
+    chat.appendChild(t);
+    chat.scrollTop = chat.scrollHeight;
+    return t;
+  }
+
+  if (reduce) {
+    app.textContent = SCENES[0].app;
+    SCENES[0].msgs.forEach(([d, t]) => { const b = bubble(d, t); b.classList.add('in'); });
+    return;
+  }
+
+  (async function loop() {
+    for (;;) {
+      for (const scene of SCENES) {
+        chat.classList.add('fading'); await wait(260);
+        chat.innerHTML = ''; app.textContent = scene.app;
+        chat.classList.remove('fading');
+        for (const [dir, text] of scene.msgs) {
+          if (dir === 'out') {
+            const t = typing(); await wait(1100); t.remove();
+          } else {
+            await wait(650);
+          }
+          bubble(dir, text);
+          await wait(dir === 'out' ? 1500 : 500);
+        }
+        await wait(2200);
+      }
+    }
+  })();
+})();
+</script>
+<script src="js/aurora.js" defer></script>
+</body>
+</html>

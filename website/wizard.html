@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create AI employee — Hire Alien</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+<!-- Bundled locally so the 3D works with no internet connection -->
+<script src="vendor/three.min.js"></script>
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand brand-wordmark"><span class="seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head-1" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye-1" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow-1" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye-1)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye-1)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>Hire Alien</div>
+    <a class="side-link" href="dashboard.html">Dashboard</a>
+      <a class="side-link" href="deploy-agent.html">Channels</a>
+      <a class="side-link" href="billing.html">Billing</a>
+      <a class="side-link" href="settings.html">Settings</a>
+
+      <div class="side-gap"></div>
+      <a class="side-link side-quiet" href="wizard.html">+ New AI employee</a>
+      <a class="side-link side-quiet" href="support.html">Support</a>
+      <a class="side-link side-quiet" href="#" onclick="logout(); return false;">Log out</a>
+
+
+  </aside>
+
+  <main class="main" style="max-width:760px;">
+    <div class="page-head" style="display:block;">
+      <h1>Create your AI employee</h1>
+      <p style="margin-top:4px; font-size:0.9rem;">Watch it come to life as you build it. You'll plug in your documents, your AI, and connect it to WhatsApp, phone, and your website inside the Hire Alien app, which keeps all of that entirely on your own computer.</p>
+    </div>
+
+    <!-- The AI employee's living orb — reacts in real time to role and name -->
+    <div class="orb-stage">
+      <canvas id="orb-canvas"></canvas>
+      <div class="orb-caption">
+        <span class="orb-name" id="orb-name-display">Your AI employee</span>
+        <span class="orb-role" id="orb-role-display">Pick a role to bring it to life</span>
+      </div>
+    </div>
+
+    <div class="wizard-panel">
+      <!-- SCREEN 1 — choose a job. Nothing else is on screen, so there
+           is nothing to scroll past and nothing to read first. -->
+      <div class="wiz-screen is-on" id="screen-role">
+        <h2>What should it do?</h2>
+        <p class="sub">Pick one. You can change it later.</p>
+      <div class="role-grid" id="role-grid">
+        <div class="role-opt" data-role="support" data-color="#00E5FF"><span class="role-dot" style="background:#00E5FF; --dot-glow:#00E5FF;"></span><div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2" y="13" width="4" height="6" rx="1.5"/><rect x="18" y="13" width="4" height="6" rx="1.5"/><path d="M20 19v1a2 2 0 0 1-2 2h-3"/></svg></div><span class="name">Customer Support</span><span class="desc">Answers questions from your docs</span></div>
+<div class="role-opt" data-role="orders" data-color="#2E7BFF"><span class="role-dot" style="background:#2E7BFF; --dot-glow:#2E7BFF;"></span><div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5V2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg></div><span class="name">Order Taker</span><span class="desc">Takes orders conversationally</span></div>
+        <div class="role-opt" data-role="receptionist" data-color="#4DA8FF"><span class="role-dot" style="background:#4DA8FF; --dot-glow:#4DA8FF;"></span><div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><span class="name">Receptionist</span><span class="desc">Greets & routes visitors</span></div>
+        <div class="role-opt" data-role="appointment" data-color="#5CC8FF"><span class="role-dot" style="background:#5CC8FF; --dot-glow:#5CC8FF;"></span><div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg></div><span class="name">Appointment Setter</span><span class="desc">Books & confirms appointments</span></div>
+<div class="role-opt" data-role="complaint" data-color="#FF6B8A"><span class="role-dot" style="background:#FF6B8A; --dot-glow:#FF6B8A;"></span><div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15.5" r="0.5" fill="currentColor"/></svg></div><span class="name">Complaint Taker</span><span class="desc">Hears issues, calms & resolves</span></div>
+        <div class="role-opt" data-role="hr" data-color="#6FB8FF"><span class="role-dot" style="background:#6FB8FF; --dot-glow:#6FB8FF;"></span><div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><span class="name">HR Agent</span><span class="desc">Answers employee policy questions</span></div>
+        <div class="role-opt" data-role="custom" data-color="#E8E8E8"><span class="role-dot" style="background:#E8E8E8; --dot-glow:#E8E8E8;"></span><div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><span class="name">Custom</span><span class="desc">Define your own job</span></div>
+      </div>
+
+      </div><!-- end screen 1 -->
+
+      <!-- SCREEN 2 — the details, shown only after a job is chosen.
+           Previously these sat underneath the nine role cards, so
+           choosing a role meant scrolling past all of them to reach the
+           fields that had just appeared. -->
+      <div class="wiz-screen" id="screen-details">
+        <button type="button" class="wiz-back" id="wiz-back">&larr; Choose a different job</button>
+        <h2 id="details-heading">Tell it about your business</h2>
+        <p class="sub" id="business-context-intro"></p>
+        <div id="business-context-section">
+          <div id="business-context-fields"></div>
+        </div>
+
+      <div class="field" style="margin-top:20px;">
+        <label for="agent-name">Give it a name</label>
+        <input type="text" id="agent-name" placeholder="e.g. Acme Support Assistant">
+      </div>
+      <div class="field">
+        <label for="agent-tone">Tone</label>
+        <select id="agent-tone">
+          <option value="friendly">Friendly</option>
+          <option value="formal">Formal</option>
+          <option value="concise">Concise</option>
+        </select>
+      </div>
+      <!-- =====================================================================
+           THE VOICE IT ANSWERS THE PHONE IN
+           ---------------------------------------------------------------------
+           Asked here, at creation, because it is part of deciding who this
+           employee is — and because it was previously not asked anywhere at
+           all: every AI employee on the platform answered in the same voice.
+
+           A select rather than radio buttons, to match the Tone field
+           immediately above it. Two fields that ask the same shape of
+           question should look the same, and a wizard that mixes controls
+           for no reason reads as unfinished.
+      ===================================================================== -->
+      <div class="field">
+        <label for="agent-voice">Voice on the phone</label>
+        <select id="agent-voice">
+          <option value="female">Female voice</option>
+          <option value="male">Male voice</option>
+        </select>
+        <!-- `.field .hint` is the style this form already uses for a
+             line under an input. A new class name would have been one
+             more thing to keep in step with the rest of the page. -->
+        <p class="hint">
+          The voice your AI employee speaks with on calls. You can change it
+          later from its page.
+        </p>
+      </div>
+      <div class="field">
+        <label for="system-prompt" id="system-prompt-label">Anything else it should know or do? (optional)</label>
+        <textarea id="system-prompt" placeholder="e.g. Always mention our 30-day guarantee when relevant."></textarea>
+      </div>
+
+      </div><!-- end screen 2 -->
+
+      <!-- The action bar sticks to the bottom of the screen.
+
+           It used to sit at the end of a long form, so you filled in
+           the details, then had to scroll down hunting for the button.
+           On a phone that is several swipes. Now it is always there,
+           and it tells you what is still missing instead of making you
+           scroll back up to find out. -->
+      <div class="wizard-nav sticky-actions">
+        <span class="wn-hint" id="wn-hint"></span>
+        <button class="btn btn-primary" id="create-btn" onclick="createAgent()">Create my AI employee</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/cookie-consent.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ai-orb.js"></script>
+<script src="js/role-onboarding.js"></script>
+<script>
+const user = requireAuth();
+let selectedRole = null;
+
+const orb = initAIOrb(document.getElementById('orb-canvas'));
+
+function renderBusinessContextFields(role) {
+  const section = document.getElementById('business-context-section');
+  const fieldsContainer = document.getElementById('business-context-fields');
+  const introEl = document.getElementById('business-context-intro');
+  const schema = ROLE_ONBOARDING[role];
+
+  fieldsContainer.innerHTML = '';
+
+  if (!schema || schema.fields.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+  introEl.textContent = schema.intro;
+
+  schema.fields.forEach(field => {
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    const label = document.createElement('label');
+    label.textContent = field.label + (field.required ? ' *' : '');
+    label.setAttribute('for', `bctx-${field.id}`);
+    wrap.appendChild(label);
+
+    const input = document.createElement(field.type === 'textarea' ? 'textarea' : 'input');
+    input.id = `bctx-${field.id}`;
+    input.placeholder = field.placeholder || '';
+    input.dataset.fieldId = field.id;
+    input.dataset.required = field.required ? 'true' : 'false';
+    if (field.type !== 'textarea') input.type = 'text';
+    wrap.appendChild(input);
+
+    fieldsContainer.appendChild(wrap);
+  });
+
+  // The generic free-text box's label changes meaning slightly once
+  // role-specific fields exist — it becomes "anything else", not the
+  // only place to describe the job.
+  document.getElementById('system-prompt-label').textContent =
+    schema.fields.length ? 'Anything else it should know or do? (optional)' : 'Anything specific it should know or do? (optional)';
+}
+
+function collectBusinessContextValues() {
+  const values = {};
+  document.querySelectorAll('#business-context-fields [data-field-id]').forEach(input => {
+    values[input.dataset.fieldId] = input.value;
+  });
+  return values;
+}
+
+function validateBusinessContextFields() {
+  const missing = [];
+  document.querySelectorAll('#business-context-fields [data-required="true"]').forEach(input => {
+    if (!input.value.trim()) missing.push(input);
+  });
+  return missing;
+}
+
+document.querySelectorAll('#role-grid .role-opt').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('#role-grid .role-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedRole = el.dataset.role;
+    orb.setColor(el.dataset.color);
+    orb.setPersonality(ROLE_PERSONALITY[selectedRole]);
+    orb.excite();
+    document.getElementById('orb-role-display').textContent = el.querySelector('.name').textContent;
+    renderBusinessContextFields(selectedRole);
+  });
+});
+
+document.getElementById('agent-name').addEventListener('input', (e) => {
+  document.getElementById('orb-name-display').textContent = e.target.value.trim() || 'Your AI employee';
+  orb.nudge();
+});
+
+async function createAgent() {
+  const name = document.getElementById('agent-name').value.trim();
+  const tone = document.getElementById('agent-tone').value;
+  /* Male or female. Read with a fallback rather than assumed present,
+     so an older cached copy of this page cannot send `undefined` and
+     have the server quietly pick for them. */
+  const voiceGender = (document.getElementById('agent-voice') || {}).value || 'female';
+  const freeText = document.getElementById('system-prompt').value.trim();
+
+  if (!selectedRole) { toast('Pick a role to continue'); return; }
+  if (!name) { toast('Give your AI employee a name'); return; }
+
+  const missingFields = validateBusinessContextFields();
+  if (missingFields.length) {
+    toast('Fill in the required business details first');
+    missingFields[0].focus();
+    return;
+  }
+
+  const businessValues = collectBusinessContextValues();
+  const systemPrompt = composeBusinessContext(selectedRole, businessValues, freeText);
+
+  /* Confirm before creating. Hiring an employee — even an AI one — is
+     a decision, and a surprise creation is a bad first experience. */
+  const roleLabel = document.querySelector('.role-opt.selected .role-name')?.textContent || selectedRole;
+  document.getElementById('confirm-facts').innerHTML = `
+    <div class="confirm-row"><span>Name</span><b>${escapeHtml(name)}</b></div>
+    <div class="confirm-row"><span>Job</span><b>${escapeHtml(roleLabel)}</b></div>
+    <div class="confirm-row"><span>Tone</span><b>${escapeHtml(tone)}</b></div>
+    <div class="confirm-row"><span>Voice</span><b>${voiceGender === 'male' ? 'Male' : 'Female'}</b></div>
+    <div class="confirm-row"><span>Cost</span><b>Your chosen plan &mdash; it starts answering once you have one</b></div>`;
+
+  const veil = document.getElementById('confirm-veil');
+  veil.classList.add('open');
+  veil.setAttribute('aria-hidden', 'false');
+
+  document.getElementById('confirm-back').onclick = () => {
+    veil.classList.remove('open');
+    veil.setAttribute('aria-hidden', 'true');
+  };
+  document.getElementById('confirm-go').onclick = () => {
+    veil.classList.remove('open');
+    reallyCreateAgent({ name, role: selectedRole, tone, voiceGender, systemPrompt });
+  };
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* Creates the agent, shows the build sequence for three seconds, then
+   downloads the starter pack and moves on.
+
+   The three seconds are not theatre for its own sake: the contract is
+   genuinely being written and signed during them, and showing what is
+   happening is better than a blank pause. */
+async function reallyCreateAgent(payload) {
+  const build = document.getElementById('build-veil');
+  build.classList.add('open');
+  build.setAttribute('aria-hidden', 'false');
+  orb.excite();
+
+  const step = (n) => { const el = document.getElementById('bs-' + n); if (el) el.classList.add('on'); };
+  const t1 = setTimeout(() => step(1), 250);
+  const t2 = setTimeout(() => step(2), 1250);
+  const t3 = setTimeout(() => step(3), 2250);
+
+  const started = Date.now();
+  try {
+    const agent = await createAgentAPI(payload);
+
+    // Hold the sequence for the full three seconds even if the server
+    // was quick, so the steps do not flash past unread.
+    const elapsed = Date.now() - started;
+    if (elapsed < 3000) await new Promise(r => setTimeout(r, 3000 - elapsed));
+
+    step(4);
+
+    /* ITS NUMBER, SAID OUT LOUD.
+
+       A number is bought and attached while the employee is being
+       created, so this is the moment the owner learns what it is. When
+       it could not be bought — a plan without calls, or a carrier
+       problem — the step says so plainly instead of claiming a line
+       that does not exist. Either way the employee was created, so
+       nothing here stops the flow. */
+    const prov = agent.provisionedPhone;
+    const stepEl = document.getElementById('bs-3');
+    if (stepEl) {
+      if (prov && prov.ok && prov.number) {
+        stepEl.innerHTML = '<span class="bs-dot"></span>Its own phone number: <b>'
+          + escapeHtml(prov.number) + '</b>';
+      } else if (prov && prov.skipped) {
+        stepEl.innerHTML = '<span class="bs-dot"></span>Phone number: not included on your plan';
+      } else if (prov && !prov.ok) {
+        stepEl.innerHTML = '<span class="bs-dot"></span>Phone number: we will set this up shortly';
+      }
+    }
+
+    document.getElementById('build-title').textContent = 'Ready — your download is starting';
+
+    // Fetch the pack with the auth header, then hand it to the browser.
+    try {
+      const res = await fetch(`${API_BASE}/agents/${agent.id}/starter-pack`, {
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const disp = res.headers.get('content-disposition') || '';
+        const m = disp.match(/filename="([^"]+)"/);
+        a.href = url;
+        a.download = m ? m[1] : 'hirealien.zip';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
+    } catch { /* the deploy page offers it again, so this is not fatal */ }
+
+    /* If they picked a credit pack on the pricing page, take them to pay
+       for it after the agent exists. Losing that choice between pages
+       would mean asking them to decide the same thing twice. */
+    /* Where they go next depends on what they already chose.
+
+       Someone who came through the pricing page has decided and paid
+       nothing yet — send them to the bill. Someone who came straight
+       here goes to the download page as before. */
+    const p = new URLSearchParams(location.search);
+    const ai = p.get('ai');
+    const credit = p.get('credit') || p.get('pack');
+    setTimeout(() => {
+      if (ai) {
+        const q = new URLSearchParams({ ai });
+        if (credit) q.set('credit', credit);
+        window.location.href = 'pricing.html?' + q.toString();
+      } else if (credit) {
+        window.location.href = `dashboard.html?buy=${encodeURIComponent(credit)}`;
+      } else {
+        window.location.href = `deploy.html?id=${agent.id}`;
+      }
+    }, 1200);
+  } catch (err) {
+    clearTimeout(t1); clearTimeout(t2); clearTimeout(t3);
+    build.classList.remove('open');
+    build.setAttribute('aria-hidden', 'true');
+    toast(err.message);
+    const btn = document.getElementById('create-btn');
+    btn.disabled = false; btn.textContent = 'Create & get the app';
+  }
+}
+</script>
+
+<div class="confirm-veil" id="confirm-veil" aria-hidden="true">
+  <div class="confirm-card">
+    <div class="confirm-eyebrow">Before we create it</div>
+    <h2 id="confirm-title">Ready to hire this AI employee?</h2>
+    <div class="confirm-facts" id="confirm-facts"></div>
+    <p class="confirm-note">You choose a plan next &mdash; from $89 a month. Cancel any time, and you can delete it at any time.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" id="confirm-back">Go back</button>
+      <button class="btn btn-primary" id="confirm-go">Yes, create it</button>
+    </div>
+  </div>
+</div>
+
+<div class="build-veil" id="build-veil" aria-hidden="true">
+  <div class="build-inner">
+    <div class="build-orb"><span></span><span></span><span></span></div>
+    <div class="build-title" id="build-title">Creating your AI employee&hellip;</div>
+    <div class="build-steps">
+      <div class="build-step" id="bs-1"><span class="bs-dot"></span>Writing the employment contract</div>
+      <div class="build-step" id="bs-2"><span class="bs-dot"></span>Sealing it with your signature</div>
+      <div class="build-step" id="bs-3"><span class="bs-dot"></span>Buying its own phone number</div>
+      <div class="build-step" id="bs-4"><span class="bs-dot"></span>Packing your download</div>
+    </div>
+  </div>
+</div>
+<script>
+/* Keeps the action bar honest: it says what is still needed, so nobody
+   presses a button that is going to refuse them. */
+(function () {
+  const need = [
+    ['agent-name', 'a name for your AI employee'],
+    ['bctx-businessName', 'your business name'],
+  ];
+  const hint = document.getElementById('wn-hint');
+  const btn = document.getElementById('create-btn');
+  if (!hint || !btn) return;
+
+  function update() {
+    const role = document.querySelector('[data-role].selected, [data-role].active');
+    const missing = [];
+    if (!role) missing.push('a job to do');
+    for (const [id, label] of need) {
+      const el = document.getElementById(id);
+      if (el && el.offsetParent !== null && !el.value.trim()) missing.push(label);
+    }
+    if (missing.length) {
+      hint.textContent = 'Still needed: ' + missing.join(', ');
+      hint.className = 'wn-hint';
+    } else {
+      hint.textContent = 'Ready — this takes about ten seconds.';
+      hint.className = 'wn-hint ready';
+    }
+  }
+  document.addEventListener('input', update);
+  document.addEventListener('click', () => setTimeout(update, 60));
+  update();
+})();
+</script>
+<script>
+/* Two screens, one at a time.
+
+   Choosing a job used to reveal the fields UNDERNEATH nine role cards,
+   so the first thing you did after choosing was scroll past everything
+   you had just read. Now the cards go away and the fields take their
+   place — the next thing to do is always the thing in front of you. */
+(function () {
+  const screenRole = document.getElementById('screen-role');
+  const screenDetails = document.getElementById('screen-details');
+  const bar = document.querySelector('.sticky-actions');
+  const back = document.getElementById('wiz-back');
+  if (!screenRole || !screenDetails) return;
+
+  function show(which) {
+    const toDetails = which === 'details';
+    screenRole.classList.toggle('is-on', !toDetails);
+    screenDetails.classList.toggle('is-on', toDetails);
+    // The create button belongs to screen two only.
+    if (bar) bar.style.display = toDetails ? '' : 'none';
+    /* Bring the new screen into view, not the top of the document.
+
+       Scrolling to 0 put the page header back on screen and left the
+       first field 800px below the fold — so choosing a job still meant
+       scrolling to find what to do next, which is the whole problem
+       this split was meant to solve. */
+    const target = toDetails ? screenDetails : screenRole;
+    const top = window.scrollY + target.getBoundingClientRect().top - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+  }
+
+  document.querySelectorAll('[data-role]').forEach(card => {
+    card.addEventListener('click', () => {
+      const name = card.querySelector('.name');
+      const h = document.getElementById('details-heading');
+      if (h && name) h.textContent = 'Set up your ' + name.textContent;
+      // After the existing handler has filled the fields in.
+      setTimeout(() => show('details'), 80);
+    });
+  });
+
+  back?.addEventListener('click', () => show('role'));
+  show('role');
+})();
+</script>
+</body>
+</html>

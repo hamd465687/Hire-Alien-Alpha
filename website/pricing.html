@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What it costs — Hire Alien</title>
+<meta name="description" content="Plans from $20 a month, AI included from $99. See exactly what you pay for before you pay anything.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<nav class="nav">
+  <div class="wrap">
+    <div class="brand-wordmark"><span class="seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head-p" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye-p" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow-p" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow-p)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head-p)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye-p)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye-p)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>Hire Alien</div>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html#problem">Why</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#privacy">Privacy</a>
+      <a href="pricing.html">Price</a>
+      <a href="faq.html">FAQ</a>
+      <a href="support.html">Support</a>
+      <span id="nav-auth"></span>
+    </div>
+  </div>
+</nav>
+
+<main class="pricing-page">
+  <div class="pr-head">
+    <h1>Pick the plan that fits your business</h1>
+    <p class="pr-sub">One plan covers your whole business. Create as many AI employees as you need &mdash; a receptionist, someone on orders, someone on complaints &mdash; and they all share the plan's minutes and replies. Everything is monthly, and you can change or cancel any time. No setup fee, no surprise charges.</p>
+  </div>
+
+  <div class="pr-tabs" role="tablist">
+    <button class="pr-tab is-on" data-group="included" role="tab">AI included</button>
+    <button class="pr-tab" data-group="own" role="tab">I have my own AI</button>
+  </div>
+  <p class="pr-tab-note" id="pr-tab-note">We provide the AI. You never need to think about it.</p>
+
+  <div class="plan-grid" id="plan-grid">
+    <div class="pr-loading">Loading plans&hellip;</div>
+  </div>
+
+  <p class="pr-foot">Prices in US dollars. Any sales tax for your country is added at the payment step.</p>
+  <div class="pr-error" id="pr-error"></div>
+</main>
+
+<script src="js/cookie-consent.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* =====================================================================
+   The plans, read from the server.
+
+   Nothing is priced in the browser: a figure computed here could differ
+   from the one the card is charged. The hidden AI allowance never
+   reaches this page at all — the server strips it.
+===================================================================== */
+(function () {
+  const grid = document.getElementById('plan-grid');
+  const note = document.getElementById('pr-tab-note');
+  const NOTES = {
+    included: 'We provide the AI. You never need to think about it.',
+    own: 'You already pay OpenAI? Use your own account and pay us less.',
+  };
+  let data = null;
+  let group = new URLSearchParams(location.search).get('need') === 'phone' ? 'included' : 'included';
+
+  function card(p) {
+    return `
+      <div class="plan-card${p.featured ? ' is-featured' : ''}">
+        ${p.featured ? '<div class="plan-tag">Most popular</div>' : ''}
+        <div class="plan-name">${p.name}</div>
+        <div class="plan-price">${p.price}<span>/month</span></div>
+        <p class="plan-tagline">${p.tagline}</p>
+        <ul class="plan-features">
+          ${p.features.map(f => `<li>${f}</li>`).join('')}
+        </ul>
+        <button class="btn ${p.featured ? 'btn-primary' : 'btn-secondary'} plan-choose" data-plan="${p.id}">
+          Choose ${p.name.replace(/^Your Own AI( \+ Phone)? — /, '')}
+        </button>
+      </div>`;
+  }
+
+  function render() {
+    if (!data) return;
+    grid.innerHTML = (data[group] || []).map(card).join('');
+    note.textContent = NOTES[group];
+    document.querySelectorAll('.pr-tab').forEach(t => t.classList.toggle('is-on', t.dataset.group === group));
+    grid.querySelectorAll('.plan-choose').forEach(b => b.addEventListener('click', () => choose(b.dataset.plan, b)));
+  }
+
+  async function choose(planId, btn) {
+    const err = document.getElementById('pr-error');
+    err.textContent = '';
+    /* An account first, so the payment has somewhere to land. The plan
+       rides along so she does not choose it twice. */
+    if (!getToken || !getToken()) {
+      location.href = 'signup.html?plan=' + encodeURIComponent(planId);
+      return;
+    }
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = 'Opening the payment page…';
+    try {
+      const r = await api('/plans/checkout', { method: 'POST', body: { plan: planId } });
+      if (r.checkoutUrl) { location.href = r.checkoutUrl; return; }
+      throw new Error('The payment page did not open.');
+    } catch (e) {
+      err.textContent = e.hint ? (e.message + ' ' + e.hint) : e.message;
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  }
+
+  document.querySelectorAll('.pr-tab').forEach(t => t.addEventListener('click', () => { group = t.dataset.group; render(); }));
+
+  (async function () {
+    try {
+      data = await (await fetch(API_BASE + '/plans')).json();
+      render();
+      /* Arriving from signup with a plan already picked: straight on. */
+      const pre = new URLSearchParams(location.search).get('plan');
+      if (pre && getToken && getToken()) {
+        const b = grid.querySelector(`[data-plan="${pre}"]`) ||
+          (() => { group = data.own.some(p => p.id === pre) ? 'own' : 'included'; render(); return grid.querySelector(`[data-plan="${pre}"]`); })();
+        if (b) choose(pre, b);
+      }
+    } catch (e) {
+      grid.innerHTML = '<div class="pr-loading">We could not load the plans just now. Please refresh.</div>';
+    }
+  })();
+})();
+</script>
+</body>
+</html>

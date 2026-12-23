@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Control panel</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<main class="wrap" style="padding:40px 0 72px;">
+
+  <!-- The key gate -->
+  <div id="gate" class="admin-gate">
+    <div class="admin-gate-card">
+      <div class="eyebrow" style="justify-content:center;"><span class="nav-dot"></span> CONTROL PANEL</div>
+      <h1>Owner access</h1>
+      <p>This page is for the owner of Hire Alien. Paste your admin key.</p>
+      <input type="password" id="key-input" placeholder="Admin key" autocomplete="off">
+      <button class="btn btn-primary btn-block" id="key-go">Open</button>
+      <div class="admin-gate-err" id="gate-err"></div>
+      <p class="admin-gate-note">The key is held in this tab only and is gone when you close it. It is never saved to the browser.</p>
+    </div>
+  </div>
+
+  <!-- The panel -->
+  <div id="panel" style="display:none;">
+    <div class="admin-top">
+      <div>
+        <div class="eyebrow"><span class="nav-dot"></span> CONTROL PANEL</div>
+        <h1 style="font-size:1.6rem;margin:0;">Every AI employee on the platform</h1>
+      </div>
+      <div class="admin-top-actions">
+        <button class="btn btn-secondary btn-sm" id="refresh">Refresh</button>
+        <button class="btn btn-secondary btn-sm" id="lock">Lock</button>
+      </div>
+    </div>
+
+    <div class="admin-tiles" id="tiles"></div>
+
+    <h2 class="dep-group" style="margin-top:26px;">Hire Alien AI &mdash; revenue and margin</h2>
+    <div class="admin-tiles" id="ai-tiles"><div class="admin-empty">Loading&hellip;</div></div>
+    <div class="admin-table" id="ai-table"></div>
+
+    <div class="admin-filters">
+      <button class="admin-filter selected" data-filter="all">All</button>
+      <button class="admin-filter" data-filter="online">Running now</button>
+      <button class="admin-filter" data-filter="unpaid">Not paying</button>
+      <button class="admin-filter" data-filter="suspended">Suspended</button>
+    </div>
+
+    <div class="admin-table" id="table"></div>
+    <div class="admin-stamp" id="stamp"></div>
+  </div>
+
+    <!-- ================================================================
+         AI USAGE BY BUSINESS — for paying OpenAI.
+         Customers never see an AI cost. The owner does, per business,
+         refreshed every 15 seconds, at our REAL cost.
+    ================================================================= -->
+    <nav class="ap-links" id="ap-links" style="display:none;">
+      <a href="#support-tickets" class="btn btn-secondary btn-sm">Support tickets</a>
+      <a href="#notify" class="btn btn-secondary btn-sm">Send a notification</a>
+      <a href="#aiu" class="btn btn-secondary btn-sm">AI usage by business</a>
+    </nav>
+
+    <section class="aiu" id="aiu" style="display:none;">
+      <div class="aiu-head">
+        <div>
+          <h2>Who is using how much AI</h2>
+        </div>
+        <span class="aiu-asof" id="aiu-asof"></span>
+      </div>
+      <div class="aiu-totals" id="aiu-totals"></div>
+      <div class="aiu-table-wrap"><table class="aiu-table" id="aiu-table"></table></div>
+      <p class="aiu-note">Figures are what OpenAI charges us &mdash; top up your OpenAI account against the total above.
+        Indented rows are the individual AI employees, so you can see which one is using the minutes and the AI. Rows marked <b>near limit</b> have used 80% of their plan&rsquo;s AI allowance.</p>
+    </section>
+
+<!-- =====================================================================
+     THE CONTROL CENTRE
+     ---------------------------------------------------------------------
+     The panel already showed AI revenue and who was using how much. What
+     it could not show was the thing an operator actually opens it for:
+     which businesses exist, which AI employees each one runs, what they
+     are paying, what they are spending on AI and voice right now — and a
+     way to stop one.
+
+     The freeze button existed in the API and nowhere on screen, and the
+     flag it set was enforced by nothing at all. Both halves are fixed:
+     this is the half you can see.
+===================================================================== -->
+<section class="panel" id="control-centre">
+  <h2>Businesses &mdash; the control centre</h2>
+  <p class="admin-sub">
+    Every business on this platform, what it is paying, and what it is spending right now.
+    Figures refresh on their own every 15 seconds. Open a business to see its AI employees
+    and freeze or unfreeze any of them.
+  </p>
+  <div class="cc-head">
+    <div class="cc-tiles" id="cc-tiles"></div>
+    <label class="cc-live"><input type="checkbox" id="cc-auto" checked> Keep refreshing</label>
+  </div>
+  <div id="cc-table"><div class="admin-empty">Loading&hellip;</div></div>
+  <div id="cc-detail"></div>
+</section>
+
+<section class="panel" id="setup-health">
+  <h2>Is everything set up?</h2>
+  <p class="muted">Asks Safepay, Telnyx and Meta directly. Run this before you test anything, and whenever something stops working.</p>
+  <div class="health-actions">
+    <button class="btn btn-secondary btn-sm" data-check="ai">Check the AI</button>
+    <button class="btn btn-secondary btn-sm" data-check="carrier">Check phone (Telnyx)</button>
+    <button class="btn btn-secondary btn-sm" data-check="meta">Check channels (Meta)</button>
+    <button class="btn btn-secondary btn-sm" data-check="safepay">Check payments (Safepay)</button>
+  </div>
+  <div id="health-out" class="health-out"></div>
+</section>
+
+<!-- =====================================================================
+     YOUR DATA — and whether the next deploy destroys it.
+
+     On a free hosting plan the database lives on a disk that is thrown
+     away on every deploy, so every account goes with it. The owner saw
+     this as a Telnyx number that had to be bought again and again; the
+     number was the visible part of losing everything.
+
+     This panel says where the data stands, and until the hosting is
+     fixed it is how the owner avoids losing it: download before a
+     deploy, restore after.
+===================================================================== -->
+<section class="panel" id="data-safety">
+  <h2>Your data</h2>
+  <p class="muted" id="storage-line">Checking where the database lives…</p>
+  <div class="health-actions">
+    <button class="btn btn-secondary btn-sm" id="btn-backup">Download backup</button>
+    <button class="btn btn-secondary btn-sm" id="btn-restore">Restore backup…</button>
+    <input type="file" id="restore-file" accept="application/json,.json" style="display:none">
+  </div>
+  <div id="data-out" class="health-out"></div>
+</section>
+
+<!-- =====================================================================
+     WHO HAS BEEN THROUGH THIS DOOR.
+
+     Behind this key sits every business on the platform, and the backup
+     hands all of them over in one file. A door with no record of who
+     came through is not a security door, and a log nobody can read is
+     barely better than none — so it is shown here.
+===================================================================== -->
+<!-- ================================================================
+     SUPPORT TICKETS — read with the key you already typed.
+     ---------------------------------------------------------------
+     THE OWNER'S REPORT: "when I click on support tickets it says set
+     admin token in the backend .env."
+
+     It lived on a separate page that demanded a SECOND, differently
+     named secret (ADMIN_TOKEN) from the one the whole rest of the
+     panel uses (ADMIN_KEY). An owner who had set the panel up
+     correctly, and was logged into it, hit a dead end telling them to
+     configure something they had never heard of.
+
+     The route now reads the same key as everything else, and the
+     tickets are shown HERE — so there is nothing to type twice and no
+     second secret to keep. The key still never leaves this tab's
+     memory, which is the whole reason it is not passed between pages.
+================================================================= -->
+<!-- ================================================================
+     TELLING A BUSINESS SOMETHING.
+     Until now the operator had no way to reach a customer at all —
+     not maintenance, not a failed card, not a reply to a support
+     ticket. Email needs SMTP configured; this needs nothing, and it
+     lands on the bell in their dashboard.
+================================================================= -->
+<section class="panel" id="notify">
+  <h2>Send a notification</h2>
+  <p class="muted">Appears on the bell in the business&rsquo;s dashboard. Leave the business blank to send it to everyone.</p>
+  <div class="field">
+    <input type="text" id="ntf-title" placeholder="Title — e.g. Planned maintenance on Sunday" maxlength="160">
+  </div>
+  <div class="field">
+    <textarea id="ntf-body" rows="3" placeholder="The message (optional)" maxlength="800"></textarea>
+  </div>
+  <div class="field">
+    <input type="text" id="ntf-user" placeholder="Business id (optional) — usr_xxxxxxxx">
+  </div>
+  <div class="health-actions">
+    <button class="btn btn-secondary btn-sm" id="btn-notify">Send</button>
+  </div>
+  <div id="notify-out" class="health-out"></div>
+</section>
+
+<section class="panel" id="support-tickets">
+  <h2>Support tickets</h2>
+  <p class="muted">Messages sent from your site's support page. Anyone can send one; only this key can read them.</p>
+  <div class="health-actions">
+    <button class="btn btn-secondary btn-sm" id="btn-tickets">Show tickets</button>
+  </div>
+  <div id="tickets-out" class="health-out"></div>
+</section>
+
+<section class="panel" id="admin-audit">
+  <h2>Admin activity</h2>
+  <p class="muted">Everything done behind this key that changed something or took data out. If the key ever leaks, this is where you find out what was taken, and when.</p>
+  <div class="health-actions">
+    <button class="btn btn-secondary btn-sm" id="btn-audit">Show activity</button>
+  </div>
+  <div id="audit-out" class="health-out"></div>
+</section>
+
+
+</main>
+
+<script src="js/site-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* The key lives in memory for this tab only.
+
+   Deliberately NOT in localStorage: a key that survives a closed
+   browser is one shared computer away from being someone else's. The
+   cost is retyping it, which happens rarely. */
+let ADMIN_KEY = null;
+let DATA = null;
+let FILTER = 'all';
+
+async function adminFetch(path, options = {}) {
+  const res = await fetch(`${API_BASE.replace(/\/api\/?$/, '')}/api/admin${path}`, {
+    method: options.method || 'GET',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY },
+    body: options.body ? JSON.stringify(options.body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    /* CARRY THE FIX, NOT JUST THE COMPLAINT.
+
+       When ADMIN_KEY is not set at all, the server answers with the
+       variable to set and where to set it. Keeping only `error` threw
+       that away and left the only person who can fix it reading "the
+       admin panel is not switched on" with nothing to do next. */
+    const parts = [data.error || `Request failed (${res.status}).`];
+    if (data.fix) parts.push(data.fix);
+    if (data.where) parts.push(data.where);
+    throw new Error(parts.join(' '));
+  }
+  return data;
+}
+
+document.getElementById('key-go').addEventListener('click', unlock);
+document.getElementById('key-input').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+
+async function unlock() {
+  const err = document.getElementById('gate-err');
+  const key = document.getElementById('key-input').value.trim();
+  if (!key) { err.textContent = 'Paste your key.'; return; }
+  ADMIN_KEY = key;
+  err.textContent = 'Checking…';
+  try {
+    await load();
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    document.getElementById('key-input').value = '';
+    /* Whether the data survives the next deploy is the first thing the
+       owner should see, not something they have to go looking for. */
+    loadStorage();
+  } catch (e) {
+    ADMIN_KEY = null;
+    err.textContent = e.message;
+  }
+}
+
+document.getElementById('lock').addEventListener('click', () => {
+  ADMIN_KEY = null;
+  DATA = null;
+  document.getElementById('panel').style.display = 'none';
+  document.getElementById('gate').style.display = 'flex';
+  document.getElementById('gate-err').textContent = '';
+});
+
+document.getElementById('refresh').addEventListener('click', () => load().catch(e => alert(e.message)));
+
+document.querySelectorAll('.admin-filter').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.admin-filter').forEach(x => x.classList.remove('selected'));
+  b.classList.add('selected');
+  FILTER = b.dataset.filter;
+  render();
+}));
+
+async function load() {
+  DATA = await adminFetch('/overview');
+  render();
+  loadAi();
+  loadControlCentre();
+}
+
+/* =====================================================================
+   THE CONTROL CENTRE
+   ---------------------------------------------------------------------
+   Two calls, joined by business id: /businesses for who exists and what
+   they are licensed for, /ai-usage for what they are spending this
+   period — AI cost and voice minutes both. They are separate endpoints
+   because they answer separate questions, and joining them here keeps
+   either one usable on its own.
+
+   Refreshed on a timer because the owner asked to see spend "in real
+   time", and stopped while a business is open so the row under the
+   cursor does not move mid-click. Fifteen seconds: often enough to
+   watch a call burn minutes, rare enough not to hammer a free instance.
+===================================================================== */
+let CC = { rows: [], openId: null, timer: null };
+
+const ccEsc = (v) => String(v == null ? '' : v)
+  .replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+async function loadControlCentre() {
+  const tableEl = document.getElementById('cc-table');
+  if (!tableEl) return;
+
+  let businesses = [], usage = [];
+  try {
+    const [b, u] = await Promise.all([
+      adminFetch('/businesses'),
+      adminFetch('/ai-usage').catch(() => ({ businesses: [] })),
+    ]);
+    businesses = (b && b.businesses) || [];
+    /* /ai-usage answers under `businesses`, not `rows`. Reading the
+       wrong key left AI spend and voice minutes blank on every row
+       while the call itself succeeded — the exact shape of mistake
+       this project keeps being bitten by, so it is named here. */
+    usage = (u && (u.businesses || u.rows)) || [];
+  } catch (err) {
+    tableEl.innerHTML = `<div class="admin-empty">Could not load businesses: ${ccEsc(err.message)}</div>`;
+    return;
+  }
+
+  const spendBy = new Map(usage.map(r => [r.businessId, r]));
+  CC.rows = businesses.map(b => {
+    const u = spendBy.get(b.id) || {};
+    return {
+      id: b.id,
+      name: b.company || b.name || b.email || b.id,
+      email: b.email || '',
+      plan: u.plan || b.plan || '(no plan)',
+      agents: b.agents != null ? b.agents : (b.agentCount || 0),
+      seatsPaid: b.seatsPaid != null ? b.seatsPaid : null,
+      locked: b.agentsLocked || 0,
+      aiSpent: u.aiSpent || '$0.0000',
+      aiPercent: u.aiPercentUsed,
+      minutes: u.minutesUsed != null ? u.minutesUsed : 0,
+      conversations: u.conversations != null ? u.conversations : 0,
+    };
+  });
+
+  paintControlCentre();
+  if (CC.openId) openBusiness(CC.openId, true);
+  scheduleCcRefresh();
+}
+
+function scheduleCcRefresh() {
+  const on = document.getElementById('cc-auto');
+  if (CC.timer) { clearTimeout(CC.timer); CC.timer = null; }
+  if (on && on.checked) CC.timer = setTimeout(loadControlCentre, 15000);
+}
+
+function paintControlCentre() {
+  const tiles = document.getElementById('cc-tiles');
+  const el = document.getElementById('cc-table');
+  if (!el) return;
+
+  const totalMinutes = CC.rows.reduce((a, r) => a + (Number(r.minutes) || 0), 0);
+  const totalSpend = CC.rows.reduce((a, r) =>
+    a + (parseFloat(String(r.aiSpent).replace(/[^0-9.]/g, '')) || 0), 0);
+  const totalAgents = CC.rows.reduce((a, r) => a + (Number(r.agents) || 0), 0);
+
+  if (tiles) {
+    tiles.innerHTML = [
+      ['Businesses', CC.rows.length],
+      ['AI employees', totalAgents],
+      ['AI spend this period', '$' + totalSpend.toFixed(2)],
+      ['Voice minutes this period', Math.round(totalMinutes * 10) / 10],
+    ].map(([label, v]) => `<div class="cc-tile"><b>${ccEsc(v)}</b><span>${ccEsc(label)}</span></div>`).join('');
+  }
+
+  if (!CC.rows.length) {
+    el.innerHTML = '<div class="admin-empty">No businesses have signed up yet.</div>';
+    return;
+  }
+
+  el.innerHTML = `<table class="cc">
+    <thead><tr>
+      <th>Business</th><th>Plan</th>
+      <th class="num">AI employees</th>
+      <th class="num">AI spend</th>
+      <th class="num">Voice minutes</th>
+      <th class="num">Conversations</th>
+    </tr></thead>
+    <tbody>${CC.rows.map(r => `
+      <tr data-business="${ccEsc(r.id)}">
+        <td><b>${ccEsc(r.name)}</b><br><span style="opacity:.6;font-size:.78rem">${ccEsc(r.email)}</span></td>
+        <td>${ccEsc(r.plan)}${r.locked ? ` <span class="cc-pill locked">${r.locked} over seats</span>` : ''}</td>
+        <td class="num">${ccEsc(r.agents)}${r.seatsPaid != null ? ` / ${ccEsc(r.seatsPaid)}` : ''}</td>
+        <td class="num">${ccEsc(r.aiSpent)}${r.aiPercent != null ? `<br><span style="opacity:.6;font-size:.75rem">${ccEsc(r.aiPercent)}% of allowance</span>` : ''}</td>
+        <td class="num">${ccEsc(Math.round((Number(r.minutes) || 0) * 10) / 10)}</td>
+        <td class="num">${ccEsc(r.conversations)}</td>
+      </tr>`).join('')}</tbody></table>`;
+}
+
+/* One business, its AI employees, and the freeze control. */
+async function openBusiness(businessId, quiet) {
+  const el = document.getElementById('cc-detail');
+  if (!el) return;
+  CC.openId = businessId;
+  if (!quiet) el.innerHTML = '<div class="cc-detail">Loading&hellip;</div>';
+
+  let detail;
+  try { detail = await adminFetch('/businesses/' + encodeURIComponent(businessId)); }
+  catch (err) {
+    el.innerHTML = `<div class="cc-detail cc-msg bad">Could not load that business: ${ccEsc(err.message)}</div>`;
+    return;
+  }
+
+  const agents = detail.agents || [];
+  const row = CC.rows.find(r => r.id === businessId) || {};
+
+  el.innerHTML = `<div class="cc-detail">
+    <h3>${ccEsc(detail.company || detail.name || row.name || businessId)}</h3>
+    <div style="opacity:.7;font-size:.84rem;margin-bottom:8px">
+      ${ccEsc(detail.email || row.email || '')} &middot; ${ccEsc(row.plan || '')}
+      &middot; AI spend ${ccEsc(row.aiSpent || '—')} &middot; ${ccEsc(Math.round((Number(row.minutes) || 0) * 10) / 10)} voice minutes
+    </div>
+    ${agents.length ? agents.map(a => {
+      /* The verdict shown is the one the app is actually being given,
+         so this screen cannot disagree with what the customer sees. */
+      /* The real field names from getBusinessForAdmin. `approval` does
+         not exist on this view; reading it made every agent look
+         un-frozen however often it had been frozen. */
+      const frozen = !!a.suspendedByAdmin;
+      const locked = !frozen && a.licensed === false;
+      return `<div class="cc-agent">
+        <div class="cc-agent-name">
+          <b>${ccEsc(a.name || a.id)}</b>
+          <span>${ccEsc(a.role || '')} &middot; ${ccEsc(a.id)}
+            ${a.running ? '&middot; running' : '&middot; not running'}
+            ${(a.channels || []).length ? '&middot; ' + ccEsc((a.channels || []).join(', ')) : ''}
+            ${a.totalMessages ? '&middot; ' + ccEsc(a.totalMessages) + ' messages' : ''}
+            ${a.licenceReason ? '&middot; ' + ccEsc(a.licenceReason) : ''}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="cc-pill ${frozen ? 'frozen' : locked ? 'locked' : 'ok'}">${
+            frozen ? 'Frozen' : locked ? 'No seat' : 'Running'}</span>
+          <button class="btn btn-secondary btn-sm" data-freeze="${ccEsc(a.id)}" data-to="${frozen ? 'approve' : 'suspend'}">
+            ${frozen ? 'Unfreeze' : 'Freeze'}
+          </button>
+        </div>
+      </div>`;
+    }).join('') : '<div class="admin-empty">This business has no AI employees yet.</div>'}
+    <div class="cc-msg" id="cc-msg"></div>
+  </div>`;
+}
+
+/* Freezing asks for a reason, because a frozen business will ask why
+   and an unexplained freeze is unanswerable a week later. */
+async function setFrozen(agentId, action) {
+  const msg = document.getElementById('cc-msg');
+  let reason = '';
+  if (action === 'suspend') {
+    reason = window.prompt('Why is this AI employee being frozen? (recorded)') || '';
+    if (!reason.trim()) { if (msg) { msg.className = 'cc-msg bad'; msg.textContent = 'A reason is required to freeze.'; } return; }
+  }
+  try {
+    await adminFetch(`/agents/${encodeURIComponent(agentId)}/${action}`, {
+      method: 'POST', body: JSON.stringify({ reason }),
+    });
+    if (msg) {
+      msg.className = 'cc-msg ok';
+      msg.textContent = action === 'suspend'
+        ? 'Frozen. It stops answering on the next message or call — every channel, straight away.'
+        : 'Unfrozen. It answers again from now.';
+    }
+    await loadControlCentre();
+  } catch (err) {
+    if (msg) { msg.className = 'cc-msg bad'; msg.textContent = 'Could not change it: ' + err.message; }
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const f = e.target.closest('[data-freeze]');
+  if (f) { e.stopPropagation(); setFrozen(f.dataset.freeze, f.dataset.to); return; }
+  const row = e.target.closest('tr[data-business]');
+  if (row) openBusiness(row.dataset.business);
+});
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'cc-auto') scheduleCcRefresh();
+});
+
+/* Hire Alien AI revenue, cost and margin. Shown separately from platform
+   subscription revenue: mixing them hides which half of the business
+   is actually earning. */
+async function loadAi() {
+  let ai;
+  try { ai = await adminFetch('/ai/overview'); }
+  catch { document.getElementById('ai-tiles').innerHTML = '<div class="admin-empty">Could not load AI figures.</div>'; return; }
+
+  const t = ai.totals;
+  document.getElementById('ai-tiles').innerHTML = [
+    ['AI revenue', '$' + t.aiRevenue, 'ok'],
+    ['Provider cost', '$' + t.providerCost, ''],
+    ['Gross margin', '$' + t.grossMargin, 'ok'],
+    ['Margin %', t.marginPercent + '%', ''],
+    ['Credit sold', '$' + t.creditsPurchased, ''],
+    ['Unused credit', '$' + t.unusedCredits, 'warn'],
+    ['Managed', t.managedBusinesses, ''],
+  ].map(([l, v, cls]) =>
+    `<div class="admin-tile ${cls}"><div class="admin-tile-n">${v}</div><div class="admin-tile-l">${l}</div></div>`
+  ).join('');
+
+  if (!ai.businesses.length) {
+    document.getElementById('ai-table').innerHTML = '<div class="admin-empty">No Hire Alien AI customers yet.</div>';
+    return;
+  }
+
+  document.getElementById('ai-table').innerHTML = ai.businesses.map(b => `
+    <div class="admin-row ${b.paused ? 'is-suspended' : ''}">
+      <div class="admin-row-main">
+        <div class="admin-row-name">${escapeHtml(b.company || b.businessId)}
+          <span class="admin-role">${escapeHtml(b.model || '')}</span></div>
+        <div class="admin-row-owner">${escapeHtml(b.email || '')} &middot; ${b.requests} requests</div>
+        ${b.lowBalance ? '<div class="admin-row-reason">Credit is running low.</div>' : ''}
+      </div>
+      <div class="admin-row-meta">
+        <span class="admin-pill ${parseFloat(b.balance) > 0 ? 'ok' : 'warn'}">$${b.balance} left</span>
+        <span class="admin-pill">margin $${b.grossMargin} (${b.marginPercent}%)</span>
+      </div>
+      <div class="admin-row-act">
+        <button class="btn btn-secondary btn-sm" data-ai="${b.businessId}" data-paused="${b.paused}">
+          ${b.paused ? 'Resume' : 'Pause'}
+        </button>
+      </div>
+    </div>`).join('');
+
+  document.querySelectorAll('[data-ai]').forEach(btn => btn.addEventListener('click', async () => {
+    const action = btn.dataset.paused === 'true' ? 'resume' : 'pause';
+    let reason = '';
+    if (action === 'pause') {
+      reason = prompt('Pause Hire Alien AI for this business?\n\nTheir agents stop using our AI until you resume. Their credit is untouched.\n\nReason:');
+      if (reason === null) return;
+    }
+    try { await adminFetch(`/ai/${btn.dataset.ai}/${action}`, { method: 'POST', body: { reason } }); loadAi(); }
+    catch (e) { alert(e.message); }
+  }));
+}
+
+function render() {
+  const t = DATA.totals;
+  document.getElementById('tiles').innerHTML = [
+    ['Accounts', t.accounts, ''],
+    ['Paying', t.payingAccounts, 'ok'],
+    ['Seats sold', t.seatsSold, 'ok'],
+    ['AI employees', t.agents, ''],
+    ['Running now', t.online, 'ok'],
+    ['Able to receive messages', t.reachable == null ? '—' : t.reachable, t.reachable ? 'ok' : 'warn'],
+    ['Not paying', t.unpaid, t.unpaid ? 'warn' : ''],
+    ['Suspended', t.suspended, t.suspended ? 'bad' : ''],
+  ].map(([label, value, cls]) =>
+    `<div class="admin-tile ${cls}"><div class="admin-tile-n">${value}</div><div class="admin-tile-l">${label}</div></div>`
+  ).join('');
+
+  let rows = DATA.agents;
+  if (FILTER === 'online') rows = rows.filter(a => a.online);
+  if (FILTER === 'unpaid') rows = rows.filter(a => !a.owner || a.owner.paidSeats === 0);
+  if (FILTER === 'suspended') rows = rows.filter(a => a.approval === 'suspended');
+
+  if (!rows.length) {
+    document.getElementById('table').innerHTML = '<div class="admin-empty">Nothing here.</div>';
+  } else {
+    document.getElementById('table').innerHTML = rows.map(a => {
+      const paying = a.owner && a.owner.paidSeats > 0;
+      const suspended = a.approval === 'suspended';
+      return `
+      <div class="admin-row ${suspended ? 'is-suspended' : ''}">
+        <div class="admin-row-main">
+          <div class="admin-row-name">
+            <span class="admin-dot ${a.online ? 'on' : ''}"></span>
+            ${escapeHtml(a.name)}
+            <span class="admin-role">${escapeHtml(a.role || '')}</span>
+          </div>
+          <div class="admin-row-owner">
+            ${a.owner ? `${escapeHtml(a.owner.company || a.owner.name)} &middot; ${escapeHtml(a.owner.email)}` : 'account deleted'}
+          </div>
+          ${a.channels.length ? `<div class="admin-row-ch">${a.channels.map(c => `<span>${escapeHtml(c)}</span>`).join('')}</div>` : ''}
+          ${suspended && a.approvalReason ? `<div class="admin-row-reason">Suspended: ${escapeHtml(a.approvalReason)}</div>` : ''}
+        </div>
+        <div class="admin-row-meta">
+          <span class="admin-pill ${paying ? 'ok' : 'warn'}">${paying ? a.owner.paidSeats + ' seat' + (a.owner.paidSeats === 1 ? '' : 's') : 'not paying'}</span>
+          <span class="admin-pill">${a.conversations} conv</span>
+          <!-- CAN A CUSTOMER MESSAGE ACTUALLY BE DELIVERED?
+
+               "Running now" comes from the heartbeat and only proves
+               the app was open moments ago. It does not prove messages
+               can reach the agent — that needs the agent to be holding
+               its collection request open. The two came apart in the
+               one case that matters: an app that was running but not
+               collecting looked healthy here while every WhatsApp
+               message failed. -->
+          <span class="admin-pill ${a.canReceiveMessages ? 'ok' : 'warn'}"
+                title="${a.canReceiveMessages
+                  ? 'This AI employee is holding a connection open and can be handed customer messages'
+                  : 'The app may be open, but this AI employee is not collecting messages — WhatsApp, Instagram and Messenger will not be answered'}">
+            ${a.canReceiveMessages ? 'receiving' : 'not receiving'}
+          </span>
+          ${a.link && a.link.waitingToBeCollected
+            ? `<span class="admin-pill warn">${a.link.waitingToBeCollected} waiting</span>` : ''}
+        </div>
+        <div class="admin-row-act">
+          ${suspended
+            ? `<button class="btn btn-primary btn-sm" data-approve="${a.id}">Switch on</button>`
+            : `<button class="btn btn-secondary btn-sm" data-suspend="${a.id}" data-name="${escapeHtml(a.name)}">Switch off</button>`}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  document.querySelectorAll('[data-suspend]').forEach(b => b.addEventListener('click', () => act(b.dataset.suspend, 'suspend', b.dataset.name)));
+  document.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => act(b.dataset.approve, 'approve')));
+
+  document.getElementById('stamp').textContent = 'Read at ' + new Date(DATA.generatedAt).toLocaleString() +
+    ' · this panel shows counts only — no conversation or document is stored on this server.';
+}
+
+async function act(agentId, action, name) {
+  let reason = '';
+  if (action === 'suspend') {
+    reason = prompt(`Switch off "${name}"?\n\nThe customer is told this reason. Nothing is deleted and you can switch it back on at any time.\n\nReason:`);
+    if (reason === null) return;
+  }
+  try {
+    await adminFetch(`/agents/${agentId}/${action}`, { method: 'POST', body: { reason } });
+    await load();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+</script>
+
+<script>
+/* Live AI usage, per business. Polls every 15 seconds while the panel is
+   open, so a business running up its allowance shows up as it happens. */
+async function loadAiUsage() {
+  if (typeof ADMIN_KEY === 'undefined' || !ADMIN_KEY) return;
+  let d;
+  try { d = await adminFetch('/ai-usage'); } catch (e) { return; }
+  const sec = document.getElementById('aiu');
+  sec.style.display = 'block';
+  const links = document.getElementById('ap-links'); if (links) links.style.display = 'flex';
+  document.getElementById('aiu-asof').textContent =
+    'Updated ' + new Date(d.asOf).toLocaleTimeString() + ' · ' + d.period;
+  const t = d.totals;
+  document.getElementById('aiu-totals').innerHTML = `
+    <div class="aiu-tot aiu-tot-main"><span>Pay OpenAI this month</span><b>${t.aiSpentThisMonth}</b></div>
+    <div class="aiu-tot"><span>Plan revenue</span><b>${t.planRevenueThisMonth}</b></div>
+    <div class="aiu-tot"><span>Businesses</span><b>${t.businesses}</b></div>
+    <div class="aiu-tot${t.nearOrOverLimit ? ' warn' : ''}"><span>Near or over limit</span><b>${t.nearOrOverLimit}</b></div>`;
+  document.getElementById('aiu-table').innerHTML = `
+    <thead><tr><th>Business / AI employee</th><th>Plan / state</th><th>AI spent</th><th>Allowance</th><th>Used</th><th>Chats</th><th>Minutes</th></tr></thead>
+    <tbody>${d.businesses.map(b => `
+      <tr class="${b.warning ? 'aiu-warn' : ''}">
+        <td><b>${b.business || '—'}</b><span>${b.email || ''}</span></td>
+        <td>${b.plan}</td>
+        <td class="num">${b.aiSpent}</td>
+        <td class="num">${b.aiAllowance}</td>
+        <td class="num">${b.aiPercentUsed == null ? '—' : b.aiPercentUsed + '%'}${b.warning ? ' <em>' + b.warning + '</em>' : ''}</td>
+        <td class="num">${b.conversations}</td>
+        <td class="num">${b.minutesIncluded ? b.minutesUsed + ' / ' + b.minutesIncluded : '—'}</td>
+      </tr>
+      ${(b.agents || []).map(g => `
+      <tr class="aiu-agent">
+        <td class="aiu-agent-name">${g.name}<span>${g.role}</span></td>
+        <td><span class="aiu-dot${g.active ? ' on' : ''}"></span>${g.active ? 'active' : 'inactive'}</td>
+        <td class="num">${g.aiSpent}</td>
+        <td class="num">&mdash;</td>
+        <td class="num">&mdash;</td>
+        <td class="num">${g.conversations}</td>
+        <td class="num">${g.minutesUsed} min</td>
+      </tr>`).join('')}`).join('')}</tbody>`;
+}
+setInterval(loadAiUsage, 10000);   // near-live
+/* Start as soon as the panel opens. */
+const _aiuWatch = setInterval(() => {
+  if (typeof ADMIN_KEY !== 'undefined' && ADMIN_KEY) { loadAiUsage(); clearInterval(_aiuWatch); }
+}, 500);
+
+/* =====================================================================
+   SETUP HEALTH, IN THE PANEL
+   ---------------------------------------------------------------------
+   These checks existed but were reachable only by typing a curl command
+   with a header — which is no use to the person who has to run this
+   business. They belong here, with everything else.
+===================================================================== */
+/* =====================================================================
+   IS THE DATA SAFE, AND HOW TO NOT LOSE IT
+===================================================================== */
+async function loadStorage() {
+  const line = document.getElementById('storage-line');
+  try {
+    const s = await adminFetch('/storage');
+    if (s.durable) {
+      line.innerHTML = `<span style="color:#86efac">The database survives a deploy.</span> `
+        + `Stored at <code>${escapeHtml(s.path)}</code>`
+        + (s.sizeBytes ? ` &middot; ${(s.sizeBytes / 1048576).toFixed(1)} MB` : '');
+    } else {
+      line.innerHTML = `<b style="color:#fca5a5">Everything will be deleted on your next deploy.</b><br>`
+        + `The database is at <code>${escapeHtml(s.path)}</code>`
+        + (s.platform ? ` on ${escapeHtml(s.platform)}` : '')
+        + `, which is erased when this service is redeployed — every account, every connected channel, `
+        + `and the record of every phone number you have bought. `
+        + `Download a backup before each deploy, and see the manual for the permanent fix.`;
+    }
+    /* WHETHER CUSTOMERS' META TOKENS CAN BE PROTECTED AT ALL.
+
+       Meta's data security requirements expect User Data at rest to be
+       encrypted and credentials to live in a vault. If this deployment
+       has no key long enough to run that vault, channel connections are
+       refused rather than stored unprotected — and the owner needs to
+       see that here, not discover it when a connection fails. */
+    const v = s.tokenVault || {};
+    if (v.ok === false) {
+      line.innerHTML += `<br><b style="color:#fca5a5">Customer access tokens cannot be encrypted.</b> `
+        + `${escapeHtml(v.reason || '')} Channel connections are being refused rather than stored unprotected.`;
+    } else if (v.note) {
+      line.innerHTML += `<br><span style="color:#fcd34d">${escapeHtml(v.note)}</span>`;
+    } else if (v.ok) {
+      line.innerHTML += '<br><span style="color:#86efac">Customer access tokens are encrypted with a dedicated key.</span>';
+    }
+  } catch (err) {
+    line.textContent = 'Could not check where the database lives: ' + (err.message || err);
+  }
+}
+
+document.getElementById('btn-backup').addEventListener('click', async () => {
+  const out = document.getElementById('data-out');
+  out.innerHTML = '<p class="muted">Preparing your backup…</p>';
+  try {
+    /* Fetched with the admin key and saved from memory, because a plain
+       link cannot carry the header. */
+    const res = await fetch(`${API_BASE.replace(/\/api\/?$/, '')}/api/admin/backup`, { headers: { 'X-Admin-Key': ADMIN_KEY } });
+    if (!res.ok) throw new Error('The server refused: ' + res.status);
+    const blob = await res.blob();
+    const name = `hirealien-backup-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    out.innerHTML = `<p style="color:#86efac">Saved as <code>${escapeHtml(name)}</code> `
+      + `(${(blob.size / 1048576).toFixed(2)} MB). Keep it somewhere other than this server.</p>`;
+  } catch (err) {
+    out.innerHTML = `<p style="color:#fca5a5">Could not download the backup: ${escapeHtml(err.message || String(err))}</p>`;
+  }
+});
+
+/* SUPPORT TICKETS, with the key already in this tab.
+   -------------------------------------------------------------------
+   Not through adminFetch, because the tickets route lives under
+   /api/support rather than /api/admin — but it authenticates with the
+   same key and the same header as everything else here. */
+document.getElementById('btn-notify').addEventListener('click', async () => {
+  const out = document.getElementById('notify-out');
+  const title = document.getElementById('ntf-title').value.trim();
+  const body = document.getElementById('ntf-body').value.trim();
+  const userId = document.getElementById('ntf-user').value.trim();
+  if (!title) { out.innerHTML = '<p class="bad">A title is required.</p>'; return; }
+
+  /* Everyone at once is not an action to take by accident. */
+  if (!userId && !confirm('Send this to EVERY business on the platform?')) return;
+
+  out.innerHTML = '<p class="muted">Sending\u2026</p>';
+  try {
+    const d = await adminFetch('/notify', { method: 'POST', body: { title, body, userId: userId || undefined } });
+    out.innerHTML = `<p class="ok">Sent to ${d.sentTo} business${d.sentTo === 1 ? '' : 'es'}.</p>`;
+    document.getElementById('ntf-title').value = '';
+    document.getElementById('ntf-body').value = '';
+    document.getElementById('ntf-user').value = '';
+  } catch (err) {
+    out.innerHTML = `<p class="bad">${escapeHtml(err.message)}</p>`;
+  }
+});
+
+document.getElementById('btn-tickets').addEventListener('click', async () => {
+  const out = document.getElementById('tickets-out');
+  out.innerHTML = '<p class="muted">Loading\u2026</p>';
+  try {
+    const res = await fetch(`${API_BASE.replace(/\/api\/?$/, '')}/api/support/tickets`, {
+      headers: { 'X-Admin-Key': ADMIN_KEY },
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const parts = [d.error || `Request failed (${res.status}).`];
+      if (d.fix) parts.push(d.fix);
+      if (d.where) parts.push(d.where);
+      throw new Error(parts.join(' '));
+    }
+    const rows = d.tickets || [];
+    if (!rows.length) {
+      out.innerHTML = '<p class="muted">No tickets yet. Messages sent from your site\u2019s support page appear here.</p>';
+      return;
+    }
+    out.innerHTML = '<table class="audit-table"><thead><tr>'
+      + '<th>When</th><th>From</th><th>Subject</th><th>Message</th></tr></thead><tbody>'
+      + rows.map(t => `<tr>
+          <td>${new Date(t.createdAt || t.at || Date.now()).toLocaleString()}</td>
+          <td>${escapeHtml(t.name || '')}<br><code>${escapeHtml(t.email || '')}</code></td>
+          <td>${escapeHtml(t.subject || '')}</td>
+          <td>${escapeHtml(t.message || '')}</td>
+        </tr>`).join('')
+      + '</tbody></table>';
+  } catch (err) {
+    out.innerHTML = `<p class="bad">${escapeHtml(err.message)}</p>`;
+  }
+});
+
+document.getElementById('btn-audit').addEventListener('click', async () => {
+  const out = document.getElementById('audit-out');
+  out.innerHTML = '<p class="muted">Loading…</p>';
+  try {
+    const d = await adminFetch('/audit?limit=100');
+    const rows = d.actions || [];
+    if (!rows.length) {
+      out.innerHTML = '<p class="muted">Nothing recorded yet. Plain views of this page are not logged — '
+        + 'only actions that change something or take data out, so the entries that matter are not buried.</p>';
+      return;
+    }
+    out.innerHTML = '<table class="audit-table"><thead><tr>'
+      + '<th>When</th><th>What</th><th>Result</th><th>From</th></tr></thead><tbody>'
+      + rows.map(a => `<tr>
+          <td>${new Date(a.at).toLocaleString()}</td>
+          <td><code>${escapeHtml(a.action)}</code></td>
+          <td style="color:${a.ok ? '#86efac' : '#fca5a5'}">${a.ok ? 'OK' : 'failed'} ${a.status || ''}</td>
+          <td><code>${escapeHtml(a.origin || '—')}</code></td>
+        </tr>`).join('')
+      + '</tbody></table>'
+      + '<p class="muted" style="margin-top:10px">The "From" column is a short one-way hash, not an address: '
+      + 'enough to tell repeat visits apart without storing anyone\'s IP.</p>';
+  } catch (err) {
+    out.innerHTML = `<p style="color:#fca5a5">${escapeHtml(err.message || String(err))}</p>`;
+  }
+});
+
+document.getElementById('btn-restore').addEventListener('click', () => {
+  document.getElementById('restore-file').click();
+});
+
+document.getElementById('restore-file').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const out = document.getElementById('data-out');
+
+  /* A restore replaces everything, so it is confirmed rather than done
+     on a single click of a file picker. */
+  if (!confirm(`Replace the current database with "${file.name}"?\n\n`
+    + 'Every account, agent and conversation now on this server will be replaced by the contents '
+    + 'of that file. A copy of what is replaced is kept on the server.')) {
+    e.target.value = '';
+    return;
+  }
+
+  out.innerHTML = '<p class="muted">Restoring…</p>';
+  try {
+    const text = await file.text();
+    const res = await fetch(`${API_BASE.replace(/\/api\/?$/, '')}/api/admin/restore`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Key': ADMIN_KEY },
+      body: text,
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || ('The server refused: ' + res.status));
+    out.innerHTML = `<p style="color:#86efac">Restored ${d.restored.users} account(s), `
+      + `${d.restored.agents} agent(s), ${d.restored.conversations} conversation(s) and `
+      + `${d.restored.calls} call(s). Reload this page to see them.</p>`;
+    loadStorage();
+  } catch (err) {
+    out.innerHTML = `<p style="color:#fca5a5">${escapeHtml(err.message || String(err))}</p>`;
+  }
+  e.target.value = '';
+});
+
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-check]');
+  if (!btn) return;
+  const which = btn.dataset.check;
+  const out = document.getElementById('health-out');
+  const label = btn.textContent.trim();
+  btn.disabled = true;
+  out.innerHTML = '<p class="muted">Checking ' + label.toLowerCase() + '\u2026</p>';
+
+  /* The AI check is first in the list on purpose: without it NOTHING
+     works for any customer, and its absence used to show up as four
+     different complaints that looked unrelated. */
+  const PATHS = { ai: '/ai/selfcheck', carrier: '/carrier/selfcheck', meta: '/meta/selfcheck' };
+  try {
+    let d;
+    if (which === 'safepay') {
+      /* Safepay's check lives on the billing routes rather than the
+         admin ones, so the path differs — but the key goes in a HEADER
+         like every other request. It used to be put in the query
+         string, which writes the admin key into the hosting platform's
+         request logs and the browser's own history. */
+      const res = await fetch(`${API_BASE.replace(/\/api\/?$/, '')}/api/billing/safepay/selfcheck`,
+        { headers: { 'X-Admin-Key': ADMIN_KEY } });
+      d = await res.json();
+    } else {
+      d = await adminFetch(PATHS[which]);
+    }
+
+    const checks = d.checks || [];
+    const failed = checks.filter(c => !c.ok);
+    const rows = checks.map(c =>
+      `<div class="health-row ${c.ok ? 'is-ok' : 'is-bad'}">
+         <b>${c.ok ? 'ok' : 'fix'}</b>
+         <span>${escapeHtml(c.name)}${c.note ? ' <em>' + escapeHtml(c.note) + '</em>' : ''}
+         ${c.ok ? '' : '<small>' + escapeHtml(c.fix || '') + '</small>'}</span>
+       </div>`).join('');
+
+    /* The exact strings to paste into Meta, when the check offers them.
+       Copying from here cannot be mistyped. */
+    let paste = '';
+    if (d.pasteIntoMeta) {
+      paste = '<h4>Paste these into Meta</h4><div class="health-paste">'
+        + Object.entries(d.pasteIntoMeta).map(([k, v]) =>
+            `<div><span>${escapeHtml(k)}</span><code>${escapeHtml(
+              Array.isArray(v) ? v.join('\n') : String(v == null ? '(not set)' : v))}</code></div>`).join('')
+        + '</div>';
+    }
+
+    /* THE ONE DIAGNOSIS THAT IS WORTH ITS OWN BLOCK.
+
+       A customer pressed Continue on Meta's dialog and landed on
+       "ERR_SSL_VERSION_OR_CIPHER_MISMATCH". The cause is almost always
+       that the certificate covers one hostname and PUBLIC_BACKEND_URL
+       names the other. When the probe finds the working counterpart,
+       that single sentence is the whole answer, so it is shown above
+       the list instead of buried in it. */
+    let reach = '';
+    if (d.reachability && !d.reachability.ok) {
+      reach = `<div class="health-row is-bad"><b>fix</b><span>
+          <strong>${escapeHtml(d.reachability.detail || 'The return address did not answer.')}</strong>
+          <small>${escapeHtml(d.reachability.fix || '')}</small>
+          ${d.reachability.workingAlternative
+            ? '<small>Working alternative: <code>' + escapeHtml(d.reachability.workingAlternative) + '</code></small>'
+            : ''}
+        </span></div>`;
+    }
+
+    out.innerHTML = `<p class="health-summary ${failed.length ? 'is-bad' : 'is-ok'}">`
+      + `${d.ready ? 'Ready' : failed.length + ' thing(s) to fix'}`
+      + `${d.summary ? ' \u2014 ' + escapeHtml(d.summary) : ''}</p>` + reach + rows + paste;
+  } catch (err) {
+    out.innerHTML = '<p class="health-summary is-bad">Could not run the check: '
+      + escapeHtml(err.message || 'unknown error') + '</p>';
+  }
+  btn.disabled = false;
+});
+
+/* The page already defines escapeHtml. Declaring it twice is a syntax
+   error that kills the whole script — which is exactly how a working
+   page turns into a blank one. */
+</script>
+</body>
+</html>

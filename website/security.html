@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security & Privacy Architecture — Hire Alien</title>
+<meta name="description" content="Exactly what Hire Alien can and cannot see — the technical explanation of why your documents are stored on your own computer, and exactly what is sent where.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+<style>
+  .flow-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.9rem; }
+  /* A three-column table cannot fit a 320px phone. Rather than shrink
+     the text to something unreadable, let the table itself scroll
+     horizontally inside its own container while the page does not. */
+  .flow-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 560px) {
+    .flow-table { font-size: 0.8rem; min-width: 460px; }
+    .flow-table th, .flow-table td { padding: 9px 10px; }
+  }
+  .flow-table th, .flow-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .flow-table th { color: var(--text); font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .flow-table td { color: var(--text-muted); }
+  .flow-yes { color: var(--aurora-a); font-weight: 700; }
+  .flow-no { color: var(--danger); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand-wordmark"><span class="seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head-1" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye-1" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow-1" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye-1)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye-1)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>Hire Alien</a>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html#how">How it works</a>
+      <a href="guide.html">Setup guide</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="support.html">Support</a>
+      <span id="nav-auth"></span>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" style="padding:56px 0 30px;">
+  <div class="wrap">
+    <div class="eyebrow"><span class="nav-dot"></span> SECURITY & PRIVACY</div>
+    <h1 style="font-size:2.2rem;">Exactly what we can and can't see</h1>
+    <p class="hero-sub">Not a marketing promise — a real architecture decision, explained in enough technical detail that you don't have to just take our word for it.</p>
+  </div>
+</header>
+
+<section class="section" style="border-top:none; padding-top:0;">
+  <div class="wrap" style="max-width:800px;">
+
+    <h2 style="font-size:1.3rem;">The short version</h2>
+    <p>Two separate pieces make up Hire Alien. This website handles your account, your billing, and shows you how many messages your AI employee answered. A desktop app — which you download and run on your own computer — is where your documents live, where your AI provider key is entered, and where every actual conversation happens. Nothing in the second category ever reaches the first.</p>
+
+    <h2 style="font-size:1.3rem; margin-top:2em;">The exact data flow</h2>
+    <div class="flow-wrap"><table class="flow-table">
+      <tr><th>What</th><th>Where it lives</th><th>Do we ever see it?</th></tr>
+      <tr><td>Your account (name, email, password)</td><td>Our servers</td><td class="flow-yes">Yes — needed to run your account</td></tr>
+      <tr><td>Billing (Safepay subscription status)</td><td>Our servers + Safepay</td><td class="flow-yes">Yes — needed to bill you correctly</td></tr>
+      <tr><td>Your AI employee's name, role, tone</td><td>Our servers</td><td class="flow-yes">Yes — this is just an identity label, not private content</td></tr>
+      <tr><td>Message counts and response timing</td><td>Our servers</td><td class="flow-yes">Yes — anonymous counts only, powers your live analytics</td></tr>
+      <tr><td>Your documents (knowledge folder)</td><td>Your own computer, in the app</td><td class="flow-no">No — never uploaded anywhere</td></tr>
+      <tr><td>Your OpenAI API key</td><td>Your own computer, in the app</td><td class="flow-no">No — entered directly in the app, never transmitted to us</td></tr>
+      <tr><td>Actual customer conversations</td><td>Your own computer, in the app</td><td class="flow-no">No — processed locally, sent only to your chosen AI provider</td></tr>
+    </table></div>
+
+    <h2 style="font-size:1.3rem; margin-top:2em;">Why this is genuinely true, not just a promise</h2>
+    <p>The desktop app is real, runnable software you (or your IT person) can inspect — it's not a black box. When it answers a customer, it reads your local documents directly off your computer's disk, builds the AI's instructions locally, and sends only that single question-and-answer exchange to OpenAI, or a fully local model that never touches the internet at all. Our servers are never in that path — there's no code that routes conversation content through us, because the app was built without that connection existing in the first place.</p>
+
+    <h2 style="font-size:1.3rem; margin-top:2em;">What this means practically</h2>
+    <ul style="color:var(--text-muted); line-height:2;">
+      <li>If you use a fully local AI model (no internet connection at all), your customer conversations never leave your building — not to us, not to any third party.</li>
+      <li>If you connect a real OpenAI API key, that conversation goes only to OpenAI, under their own data-use terms — not through us as a middleman.</li>
+      <li>Deleting the app removes everything it processed. There's nothing sitting on our servers to also delete, because it was never sent here.</li>
+    </ul>
+
+    <h2 style="font-size:1.3rem; margin-top:2em;">Other real protections in place</h2>
+    <ul style="color:var(--text-muted); line-height:2;">
+      <li>Passwords are one-way hashed (bcrypt) — not even we can see your actual password.</li>
+      <li>Every login is a signed session token, not a permanent key.</li>
+      <li>Phone and WhatsApp messages are verified as genuinely coming from Twilio using cryptographic signature checks, so no one can fake a call or message to your AI employee.</li>
+      <li>Rate limiting protects against abuse on every public endpoint, including the one your AI employee's chat runs on.</li>
+    </ul>
+
+    <ul style="color:var(--text-muted); line-height:2;">
+      <li>Businesses' Meta access tokens are sealed with AES-256-GCM before they reach the disk, and the server refuses to store one at all if it has no key long enough to protect it — rather than encrypting with a weak key and looking safe.</li>
+      <li>Admin access is held to a header-only key compared in constant time, locked out after repeated failures, never cached, and every action that changes data or takes a copy of it is recorded.</li>
+      <li>Unencrypted connections are redirected to HTTPS by default on any live deployment.</li>
+    </ul>
+
+    <h2 style="font-size:1.3rem; margin-top:2em;">Reporting a security problem</h2>
+    <p style="color:var(--text-muted); line-height:1.8;">
+      If you have found a way to reach another business's access tokens or their customers'
+      conversations, please tell us before telling anyone else. We will confirm we have received your
+      report, keep you updated while we fix it, and credit you if you would like that.
+    </p>
+    <p style="color:var(--text-muted); line-height:1.8;">
+      Email <a data-site="supportEmail" data-site-href="mailto:{value}" style="color:var(--aurora-a);"></a>
+      with enough detail to reproduce it. Our machine-readable contact details are published at
+      <a href="/.well-known/security.txt" style="color:var(--aurora-a);">/.well-known/security.txt</a>
+      (RFC 9116).
+    </p>
+    <p style="color:var(--text-muted); line-height:1.8;">
+      <strong>Please do not</strong> test against other people's accounts, read or modify data that is
+      not yours, or run anything that would degrade the service for the businesses using it. Use your
+      own account. We will not pursue anyone who reports a problem in good faith and within those
+      limits.
+    </p>
+
+    <h2 style="font-size:1.3rem; margin-top:2em;">Deleting your data</h2>
+    <p style="color:var(--text-muted); line-height:1.8;">
+      Business owners can delete their account, their AI employees and every connected channel from
+      <strong>Settings &rarr; Delete your account</strong>. Channels are unsubscribed from Meta first,
+      while the tokens still work, so Meta stops forwarding messages here.
+    </p>
+    <p style="color:var(--text-muted); line-height:1.8;">
+      If you messaged a business that uses Hire Alien and want your data removed, you can remove the
+      app in your Facebook or Instagram settings, which starts the deletion automatically, or use our
+      <a href="data-deletion.html" style="color:var(--aurora-a);">data deletion page</a>.
+    </p>
+
+    <p style="margin-top:2em;">Full legal detail lives in our <a href="privacy.html" style="color:var(--aurora-a);">Privacy Policy</a>. Questions about any of this — <a data-site="supportEmail" data-site-href="mailto:{value}" style="color:var(--aurora-a);"></a>.</p>
+
+  </div>
+</section>
+
+<footer class="footer">
+<div class="site-stamp">
+  <div class="site-stamp-mark">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".85"/>
+      <circle cx="100" cy="100" r="84" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+      <circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+      <path id="stampTop" d="M 100,100 m -68,0 a 68,68 0 1,1 136,0" fill="none"/>
+      <path id="stampBottom" d="M 100,100 m -60,0 a 60,60 0 1,0 120,0" fill="none"/>
+      <text fill="currentColor" font-family="Manrope, sans-serif" font-size="15" font-weight="700" letter-spacing="3.6">
+        <textPath href="#stampTop" startOffset="50%" text-anchor="middle">Hire Alien &#183; OFFICIAL</textPath>
+      </text>
+      <text fill="currentColor" font-family="Manrope, sans-serif" font-size="10.5" letter-spacing="2.4" opacity=".8">
+        <textPath href="#stampBottom" startOffset="50%" text-anchor="middle">YOUR PRIVACY, OUR PROMISE</textPath>
+      </text>
+      <polygon points="100,62 126,77 126,107 100,122 74,107 74,77" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="100" cy="92" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="100" cy="92" r="5" fill="currentColor"/>
+      <text x="100" y="147" fill="currentColor" font-family="Manrope, sans-serif" font-size="9.5"
+            letter-spacing="2.2" text-anchor="middle" opacity=".8">EST. 2026</text>
+    </svg>
+  </div>
+  <div class="site-stamp-text">
+    <div class="site-stamp-line">Built so your documents are stored on your computer, not ours.</div>
+    <div class="site-stamp-sub">Hamd Shah &middot; Founder</div>
+  </div>
+</div>
+
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:10px;">
+    <span>© Hire Alien</span>
+    <span><a href="about.html">About</a> · <a href="guide.html">Setup guide</a> · <a href="security.html">Security</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> &middot; <a data-site="supportEmail" data-site-href="mailto:{value}"></a></span>
+  </div>
+</footer>
+
+<script src="js/cookie-consent.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
+<script>renderNavAuthState(document.getElementById('nav-auth'));</script>
+</body>
+</html>

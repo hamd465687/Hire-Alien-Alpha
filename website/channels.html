@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Channels — Hire Alien</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!-- There used to be two places to connect a channel, which meant two
+     answers to "where do I do this?". Everything now lives on the
+     Deploy page. This redirect keeps old links and bookmarks working
+     rather than breaking them. -->
+<script>
+  var id = new URLSearchParams(location.search).get('id');
+  location.replace('deploy-agent.html' + (id ? '?id=' + encodeURIComponent(id) : ''));
+</script>
+<meta http-equiv="refresh" content="0;url=deploy-agent.html">
+</head>
+<body style="background:#000;color:#DCEEFF;font-family:system-ui,sans-serif;padding:40px;">
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<p>Taking you to your channels… <a href="deploy-agent.html" style="color:#00E5FF;">Continue</a></p>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "hirealien",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hire Alien — the server lives in backend/. This file exists so a host that builds from the repository root still works.",
+  "scripts": {
+    "postinstall": "npm install --prefix backend",
+    "start": "npm start --prefix backend",
+    "test": "npm test --prefix backend"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

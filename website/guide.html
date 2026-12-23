@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Setup Guide — Hire Alien</title>
+<meta name="description" content="A plain-language guide to setting up your AI employee: create it, add your documents, connect your AI, and put it on your website, phone and WhatsApp.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+<style>
+  /* On a 320px phone the long CTA text forced the button wider than the
+     screen, causing the whole page to scroll sideways. Let it wrap. */
+  @media (max-width: 420px) {
+    .btn { white-space: normal; line-height: 1.35; max-width: 100%; }
+    .guide-step { gap: 14px; }
+    .paste-box { font-size: 0.72rem; }
+  }
+  .guide-step { display: flex; gap: 20px; padding: 28px 0; border-bottom: 1px solid var(--border); }
+  .guide-step:last-child { border-bottom: none; }
+  .guide-num {
+    flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--aurora-a), var(--aurora-b));
+    color: #061117; font-family: var(--font-mono); font-weight: 800; font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .guide-body { flex-grow: 1; }
+  .guide-body h3 { font-size: 1.15rem; margin: 4px 0 10px; }
+  .guide-body p { color: var(--text-muted); line-height: 1.75; margin: 0 0 12px; font-size: 0.96rem; }
+  .guide-body ul { color: var(--text-muted); line-height: 1.9; margin: 0 0 12px; padding-left: 20px; font-size: 0.95rem; }
+  .paste-box {
+    background: var(--ink); border: 1px solid var(--border); border-left: 3px solid var(--aurora-a);
+    border-radius: 8px; padding: 13px 16px; margin: 14px 0;
+    font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);
+    overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  }
+  .paste-label {
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--aurora-a); margin-bottom: 6px; display: block;
+  }
+  .benefit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px,1fr)); gap: 18px; margin-top: 28px; }
+  .benefit { padding: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+  .benefit h4 { font-size: 0.98rem; margin: 0 0 7px; }
+  .benefit p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.6; margin: 0; }
+  .time-pill {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.68rem;
+    padding: 3px 9px; border-radius: 100px; background: rgba(53,232,192,0.1);
+    color: var(--aurora-a); margin-left: 8px; vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand-wordmark"><span class="seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head-1" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye-1" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow-1" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye-1)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye-1)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>Hire Alien</a>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html#how">How it works</a>
+      <a href="guide.html">Setup guide</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="faq.html">FAQ</a>
+      <a href="support.html">Support</a>
+      <span id="nav-auth"></span>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" style="padding:56px 0 30px;">
+  <div class="wrap">
+    <div class="eyebrow"><span class="nav-dot"></span> SETUP GUIDE</div>
+    <h1 style="font-size:2.2rem;">Your AI employee, start to finish</h1>
+    <p class="hero-sub">Written for someone who has never set up software before. Seven steps, about 20 minutes, and nothing here needs a developer.</p>
+  </div>
+</header>
+
+<section class="section" style="border-top:none; padding-top:0;">
+  <div class="wrap" style="max-width:820px;">
+
+    <div class="analogy-box reveal">
+      <p><strong>Think of it like hiring someone.</strong> You write the job description, hand them a folder of information about your business, show them where the phone is — and then they get on with it. That is exactly what you are about to do, except your new employee lives on your own computer.</p>
+      <p class="not-technical-badge"><svg class="icon" viewBox="0 0 24 24" style="width:16px;height:16px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> If you can install a normal program on your computer, you can do every step below.</p>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="guide-step reveal">
+      <div class="guide-num">1</div>
+      <div class="guide-body">
+        <h3>Create an account <span class="time-pill">1 min</span></h3>
+        <p>Click <strong>Get started</strong> at the top of any page. Your name, your business name, an email and a password. That's it. Creating the account costs nothing; your AI employee starts answering customers once you choose a plan.</p>
+        <p><strong>You pay one monthly plan price.</strong> Cancel whenever you like &mdash; there is no contract and no cancellation fee.</p>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="guide-step reveal">
+      <div class="guide-num">2</div>
+      <div class="guide-body">
+        <h3>Choose the job it will do <span class="time-pill">3 min</span></h3>
+        <p>Pick one of nine roles. They genuinely behave differently — this is not the same robot wearing different name tags:</p>
+        <ul>
+          <li><strong>Order Taker</strong> — takes orders and always confirms quantities before finishing</li>
+          <li><strong>Customer Support</strong> — answers questions from your own documents</li>
+          <li><strong>Receptionist</strong> — greets people, gives hours and directions</li>
+          <li><strong>Appointment Setter</strong> — refuses to leave a time vague; pins down an exact day and hour</li>
+          <li><strong>Lead Generator</strong> — chats with visitors and captures their contact details</li>
+          <li><strong>Sales Agent</strong> — asks what the customer actually needs before pitching</li>
+          <li><strong>Complaint Taker</strong> — never argues, never minimises, calms the situation first</li>
+          <li><strong>HR Agent</strong> — answers staff policy questions, hands off anything sensitive</li>
+          <li><strong>Custom</strong> — you describe the job yourself</li>
+        </ul>
+        <p>Then it asks a few real questions about <em>your</em> business — different for each role. Pick Order Taker and it asks your restaurant's name, what's on the menu, whether you deliver. Pick Lead Generator and it asks what you're offering and who your ideal customer is. <strong>Everything you type here becomes real knowledge your AI employee uses with customers.</strong></p>
+        <p>Give it a name, pick a tone, click <strong>Create</strong>.</p>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="guide-step reveal">
+      <div class="guide-num">3</div>
+      <div class="guide-body">
+        <h3>Download two things <span class="time-pill">2 min</span></h3>
+        <p>On the next page you'll get:</p>
+        <ul>
+          <li><strong>The Hire Alien app</strong> — a normal program for Windows or Mac</li>
+          <li><strong>A settings file</strong> — named after your agent, like <code>hirealien-order-taker-1-agt_x8k2.json</code></li>
+        </ul>
+        <p>If you create several AI employees, each gets its own settings file with its own name — so you always know which is which.</p>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="guide-step reveal">
+      <div class="guide-num">4</div>
+      <div class="guide-body">
+        <h3>Open the app and give it your documents <span class="time-pill">5 min</span></h3>
+        <p>Install and open the app. Click <strong>Add your first agent</strong> and pick the config.json file you just downloaded. Your AI employee appears in the sidebar.</p>
+        <p>Go to the <strong>Documents</strong> tab and <strong>drag your real business files straight onto it</strong> — your menu, price list, opening hours, refund policy, FAQs. Plain text, Markdown or CSV files work &mdash; and so does a photo of your menu or price board. Your AI reads the photo once and remembers what is on it.</p>
+        <p><strong>These files are stored on your computer, not ours.</strong> The app reads them right there on your own machine. We never receive them and have no way to.</p>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="guide-step reveal">
+      <div class="guide-num">5</div>
+      <div class="guide-body">
+        <h3>Connect its brain <span class="time-pill">3 min</span></h3>
+        <p>Go to the <strong>Connect AI</strong> tab and choose which AI does the actual thinking. You have three options:</p>
+        <ul>
+          <li><strong>A free local AI</strong> — runs entirely on your own computer, nothing sent over the internet at all. Costs nothing beyond your monthly fee.</li>
+          <li><strong>OpenAI (ChatGPT)</strong> — the most capable option. You pay OpenAI directly for what you use.</li>
+          
+        </ul>
+        <p>Whichever you pick, you paste your key here in the app. <strong>That key stays on your computer.</strong> We never see it.</p>
+        <p>Then press <strong>Start</strong>. Your AI employee is now working.</p>
+      </div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="guide-step reveal">
+      <div class="guide-num">6</div>
+      <div class="guide-body">
+        <h3>Try it yourself first <span class="time-pill">2 min</span></h3>
+        <p>Go to the <strong>Test Chat</strong> tab and talk to it like a customer would. Ask something real. If you chose Order Taker, place a pretend order — you'll see a card confirming exactly what it understood, item by item.</p>
+        <p>Try to catch it out. Ask about something your documents don't cover. It should say it isn't sure and offer to get a person, <strong>not</strong> invent an answer. That's deliberate.</p>
+      </div>
+    </div>
+
+    <!-- STEP 7 -->
+    <div class="guide-step reveal">
+      <div class="guide-num">7</div>
+      <div class="guide-body">
+        <h3>Put it in front of customers <span class="time-pill">4 min</span></h3>
+        <p>Open the <strong>Channels</strong> tab. This is where you connect it to the outside world.</p>
+
+        <p><strong>Your website.</strong> Copy the snippet shown in the app and paste it into your website, just before the closing <code>&lt;/body&gt;</code> tag. It looks like this:</p>
+        <span class="paste-label">Paste into your website</span>
+        <div class="paste-box">&lt;script
+  src="https://cdn.hirealien.ai/widget.js"
+  data-agent-id="your-agent-id"
+  data-runtime-url="your-address"
+  defer&gt;&lt;/script&gt;</div>
+        <p>If you use WordPress, Shopify, Squarespace or Wix, look for a setting called <em>"custom code"</em>, <em>"header/footer scripts"</em> or <em>"code injection"</em> — it's the same place you'd paste a Google Analytics tag. A chat bubble appears in the bottom corner. That's your AI employee, live.</p>
+
+        <p><strong>Phone and WhatsApp.</strong> Press <strong>Start</strong> in the app. It opens a secure connection by itself so calls can reach your computer — no router setup, no technical work, and no other button to find. The app then shows you two web addresses. Paste them into your Twilio account (a separate phone service you'll need an account with):</p>
+        <span class="paste-label">Paste into Twilio → your number → Voice</span>
+        <div class="paste-box">https://your-hirealien-address/api/voice/incoming/your-agent-id</div>
+        <span class="paste-label">Paste into Twilio → your number → Messaging</span>
+        <div class="paste-box">https://your-hirealien-address/api/whatsapp/incoming/your-agent-id</div>
+        <p>The app shows the exact addresses with your real agent ID already filled in — just copy and paste them.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap" style="max-width:820px;">
+    <div class="section-head" style="text-align:left;">
+      <h2 style="font-size:1.6rem;">What you actually get</h2>
+    </div>
+    <div class="benefit-grid">
+      <div class="benefit reveal">
+        <h4>It never misses a call</h4>
+        <p>Research on small businesses consistently finds most calls go unanswered during working hours, and most people who can't get through simply move on. Your AI employee answers instantly, every time.</p>
+      </div>
+      <div class="benefit reveal">
+        <h4>Your data stays yours</h4>
+        <p>Your documents and your AI key are stored on your computer, not ours. This isn't a promise about how we behave — the software has no path to send them.</p>
+      </div>
+      <div class="benefit reveal">
+        <h4>It captures real information</h4>
+        <p>Orders arrive as actual items and quantities. Leads arrive as real contact details. Not a chat transcript you have to read through afterwards.</p>
+      </div>
+      <div class="benefit reveal">
+        <h4>It knows when to step back</h4>
+        <p>For a genuine dispute or anything it can't answer honestly, it hands over to a real person and tells you why — instead of guessing.</p>
+      </div>
+      <div class="benefit reveal">
+        <h4>It tells you what it's missing</h4>
+        <p>Live stats show the questions it struggled with, so you know exactly what to add to your documents next.</p>
+      </div>
+      <div class="benefit reveal">
+        <h4>One flat price</h4>
+        <p>One monthly plan, from $89. No per-message charges and no premium tier &mdash; every channel is included from day one, along with the phone number we buy for your AI and the calls it answers. Standard, Pro and Max include the AI cost. Basic costs less and uses your own OpenAI account.</p>
+      </div>
+    </div>
+
+    <div class="analogy-box reveal" style="margin-top:34px;">
+      <p><strong>Two honest things before you start.</strong> Your AI employee runs on your own computer, so that machine needs to stay switched on — the same as a router or a card terminal. And for anything genuinely complicated, it's built to fetch a human rather than pretend it can cope.</p>
+    </div>
+
+    <div style="text-align:center; margin-top:38px;">
+      <a href="pricing.html" class="btn btn-primary">See plans</a>
+      <p class="hint" style="margin-top:12px;">Stuck on any step? <a href="support.html" style="color:var(--aurora-a);">Ask us</a> — a real person answers.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+<div class="site-stamp">
+  <div class="site-stamp-mark">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="2.4" opacity=".85"/>
+      <circle cx="100" cy="100" r="84" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+      <circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+      <path id="stampTop" d="M 100,100 m -68,0 a 68,68 0 1,1 136,0" fill="none"/>
+      <path id="stampBottom" d="M 100,100 m -60,0 a 60,60 0 1,0 120,0" fill="none"/>
+      <text fill="currentColor" font-family="Manrope, sans-serif" font-size="15" font-weight="700" letter-spacing="3.6">
+        <textPath href="#stampTop" startOffset="50%" text-anchor="middle">Hire Alien &#183; OFFICIAL</textPath>
+      </text>
+      <text fill="currentColor" font-family="Manrope, sans-serif" font-size="10.5" letter-spacing="2.4" opacity=".8">
+        <textPath href="#stampBottom" startOffset="50%" text-anchor="middle">YOUR PRIVACY, OUR PROMISE</textPath>
+      </text>
+      <polygon points="100,62 126,77 126,107 100,122 74,107 74,77" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="100" cy="92" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="100" cy="92" r="5" fill="currentColor"/>
+      <text x="100" y="147" fill="currentColor" font-family="Manrope, sans-serif" font-size="9.5"
+            letter-spacing="2.2" text-anchor="middle" opacity=".8">EST. 2026</text>
+    </svg>
+  </div>
+  <div class="site-stamp-text">
+    <div class="site-stamp-line">Built so your documents are stored on your computer, not ours.</div>
+    <div class="site-stamp-sub">Hamd Shah &middot; Founder</div>
+  </div>
+</div>
+
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:10px;">
+    <span>© Hire Alien</span>
+    <span><a href="about.html">About</a> · <a href="guide.html">Setup guide</a> · <a href="security.html">Security</a> · <a href="faq.html">FAQ</a> · <a href="terms.html">Terms</a> · <a href="refunds.html">Refunds</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> &middot; <a data-site="supportEmail" data-site-href="mailto:{value}"></a></span>
+  </div>
+</footer>
+
+<script src="js/cookie-consent.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
+<script>renderNavAuthState(document.getElementById('nav-auth'));</script>
+</body>
+</html>

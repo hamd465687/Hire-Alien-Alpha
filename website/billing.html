@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billing — Hire Alien</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+<script>
+window.__traps=[];
+window.addEventListener('error',e=>{window.__traps.push('ERROR: '+e.message+'\n'+(e.error&&e.error.stack?e.error.stack:''))},true);
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;window.__traps.push('REJECT: '+(r&&r.message?r.message:r)+'\n'+(r&&r.stack?r.stack:''))});
+</script>
+<script>
+window.__traps=[];
+window.addEventListener('error',e=>{window.__traps.push('ERROR: '+e.message+' @'+e.filename+':'+e.lineno+'\n'+(e.error&&e.error.stack?e.error.stack:''))},true);
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;window.__traps.push('REJECT: '+(r&&r.message?r.message:r)+'\n'+(r&&r.stack?r.stack:''))});
+</script>
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<div class="app-shell">
+<aside class="sidebar">
+    <div class="sidebar-brand brand-wordmark"><span class="seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head-1" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye-1" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow-1" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye-1)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye-1)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>Hire Alien</div>
+    <a class="side-link" href="dashboard.html">Dashboard</a>
+      <a class="side-link" href="deploy-agent.html">Channels</a>
+      <a class="side-link active" href="billing.html">Billing</a>
+      <a class="side-link" href="settings.html">Settings</a>
+
+      <div class="side-gap"></div>
+      <a class="side-link side-quiet" href="wizard.html">+ New AI employee</a>
+      <a class="side-link side-quiet" href="support.html">Support</a>
+      <a class="side-link side-quiet" href="#" onclick="logout(); return false;">Log out</a>
+
+
+<div class="sidebar-foot">
+      <div id="plan-badge" class="mono" style="margin-bottom:10px; font-size:0.75rem; color:var(--text-muted);"></div>
+      <!-- Always shown. Previously the whole AI cost area hid itself
+           unless you were on Hire Alien AI, so a customer using their own
+           key saw nothing at all and concluded the feature did not
+           exist. Both states are now answered explicitly. -->
+
+
+
+
+      <!-- Was onclick="startCheckout()", which called the legacy
+           single-plan subscription route and answered "Payments are not
+           finished being set up on this site" on every deployment. The
+           plans are on this page now. -->
+      <button class="btn btn-secondary btn-sm btn-block" id="add-seat-btn"
+              onclick="document.getElementById('bill-plans').scrollIntoView({behavior:'smooth'}); return false;"
+              style="margin-bottom:10px;">Change plan</button>
+      <div class="mono" id="user-tag"></div>
+    </div>
+  </aside>
+
+  <main class="dash-main billing-page">
+    <div class="bill-head">
+      <h1>Billing</h1>
+      <p class="bill-sub">A plan for each AI employee, what it has used this month, and what is included.</p>
+    </div>
+
+    <div class="bill-grid">
+      <!-- The customer's plan. Minutes are shown — a shop owner can judge
+           "340 of 500 used". AI cost is NOT: that is our cost to manage,
+           not hers, and most owners do not know what AI credit is. -->
+      <div class="myplan" id="myplan">
+        <div class="pr-loading">Loading your plan&hellip;</div>
+      </div>
+    </div>
+
+    <!-- PAYING HAPPENS HERE, NOT ONLY ON THE PRICING PAGE.
+
+         "Change plan" used to call the old single-plan subscription
+         route, which needs a Safepay plan created by hand from a
+         terminal — something the free hosting tier does not even offer.
+         So the one button on the Billing page answered "Payments are
+         not finished being set up on this site" no matter what was
+         configured, and it ignored which plan you wanted anyway.
+
+         The plans are listed here and paid for through the same route
+         the pricing page uses, which takes the plan you chose and needs
+         no manual setup step. -->
+    <section class="bill-plans" id="bill-plans" style="margin-top:28px;">
+      <h2 style="margin-bottom:4px;">Choose your plan</h2>
+      <p class="bill-sub" id="bill-plans-sub">A plan covers one AI employee. Pay by card, and change plan at any time.</p>
+      <p class="hint" id="bill-buying-for" style="margin:0 0 4px;"></p>
+      <div class="bill-plan-grid" id="bill-plan-grid"
+           style="display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:16px;">
+        <div class="pr-loading">Loading plans&hellip;</div>
+      </div>
+      <div class="hint" id="bill-plans-status" style="margin-top:12px;"></div>
+
+      <!-- THE BANNER A FAILED PAYMENT CANNOT HIDE BEHIND.
+           The status line above is a small grey hint under a grid of
+           cards, and the button that failed may be well above it. Twice
+           now a payment failure has been reported as "nothing happens",
+           which is what a message nobody saw looks like. A failure is
+           announced here, in red, at the top of the section, and it
+           stays until the next attempt. -->
+      <div id="bill-pay-alarm" class="pay-alarm" hidden>
+        <strong id="bill-pay-alarm-title">The payment did not open</strong>
+        <p id="bill-pay-alarm-body"></p>
+        <p class="pay-alarm-detail" id="bill-pay-alarm-detail" hidden></p>
+      </div>
+
+      <!-- Asks the server to ask Paddle. Shown to the account owner
+           only; a customer never needs it. -->
+      <p style="margin-top:14px;">
+        <!-- btn-secondary, not btn-ghost: the theme has no ghost style,
+             so the browser's default grey button showed through. The
+             suite caught it, which is the only reason it is not in the
+             package. -->
+        <button class="btn btn-secondary btn-sm" id="bill-why-btn" type="button">Why is Pay not working?</button>
+      </p>
+      <div id="bill-why-out" class="pay-selftest" hidden></div>
+    </section>
+
+    <div class="bill-checkout">
+      <div id="paddle-checkout-wrap" class="paddle-checkout-wrap" style="display:none;">
+        <div class="paddle-checkout-frame"></div>
+      </div>
+      <div id="paddle-status" class="paddle-status"></div>
+      <div id="manual-status" class="hint"></div>
+    </div>
+
+  </main>
+</div>
+
+<script src="js/cookie-consent.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* Nothing on this page is any use to somebody who is leaving.
+   requireAuth() only STARTS the move to the login screen; the script
+   below carries on and would fire requests with no sign-in to offer.
+   See the same note, at greater length, in deploy-agent.html. */
+const LEAVING_FOR_LOGIN = !requireAuth();
+
+(function () {
+  const u = getUser();
+  const tag = document.getElementById('user-tag');
+  if (tag && u) tag.textContent = u.company || u.name || u.email || '';
+})();
+
+/* The customer's plan, from the server. No AI dollar figure is ever
+   returned to this page, so none can be shown. */
+async function loadMyPlan() {
+  const box = document.getElementById('myplan');
+  let m;
+  try { m = await api('/plans/mine'); }
+  catch (e) { box.innerHTML = '<p class="pr-loading">We could not load your plan. Please refresh.</p>'; return; }
+
+  if (!m.active) {
+    box.innerHTML = `
+      <div class="pr-eyebrow">Your plan</div>
+      <div class="myplan-name">No plan yet</div>
+      <p class="myplan-price">${m.message} One plan covers your whole business — every AI
+        employee you create shares it.</p>
+      <div class="myplan-actions"><a href="pricing.html" class="btn btn-primary">See plans</a></div>`;
+    return;
+  }
+
+  const names = { whatsapp: 'WhatsApp', instagram: 'Instagram', messenger: 'Messenger', website: 'Website', phone: 'Phone' };
+
+  /* =====================================================================
+     ONE PLAN, ONE PAIR OF METERS, AND WHO SPENT IT
+     ---------------------------------------------------------------------
+     This page has now been both things, and the second version is why
+     this comment is long.
+
+     It opened as one plan with one set of meters. Then the product
+     gave each AI employee its own plan, and the page became a card per
+     employee with meters inside each card — correctly, at the time.
+
+     The product has gone back to one shared plan, and leaving those
+     cards would be the worse kind of wrong: every card would draw the
+     SAME meters, because every employee now reports the same
+     allowance. Four identical pairs of meters is a page actively
+     teaching an owner that they have four allowances.
+
+     So: the allowance is drawn once, at the top, because there is one.
+     Underneath, each employee shows its SHARE of it — what this one
+     accounts for — which is the question that genuinely has a
+     different answer per employee.
+  ===================================================================== */
+  function meter(label, m, unit) {
+    if (!m || !m.included) return '';
+    const high = m.percentUsed >= 90;
+    return `
+      <div class="myplan-meter">
+        <div class="myplan-meter-top"><span>${label}</span><b>${m.used.toLocaleString()} of ${m.included.toLocaleString()}</b></div>
+        <div class="myplan-bar"><div class="myplan-fill${high ? ' is-high' : ''}" style="width:${m.percentUsed}%"></div></div>
+        <div class="myplan-meter-foot">
+          <span><b>${m.left.toLocaleString()}</b> ${unit} left</span>
+          <span>${m.percentUsed}% used</span>
+        </div>
+        ${m.left === 0
+          ? `<p class="myplan-warn">Your ${unit} for the month are used up — they are shared by all your AI employees. They start again when your plan renews, or move to a bigger plan to carry on now.</p>`
+          : (high ? `<p class="myplan-warn">You are close to your ${unit} for the month, across all your AI employees.</p>` : '')}
+      </div>`;
+  }
+
+  const aiWords = {
+    working: 'Your AI is working normally.',
+    paused_until_next_month: 'Your AI allowance for the month is used up. It starts again when your plan renews.',
+    your_own_key: 'It runs on your own AI account.',
+    no_plan: 'You have no plan, so your AI employees are answering nobody.',
+  };
+
+  /* Each employee's slice of the one month. Deliberately NOT meters:
+     a meter says "this much of an allowance", and an employee does not
+     have one. A share of what the business used is a different claim
+     and needs to look different. */
+  const employees = (m.agents || []).map(g => {
+    const sh = g.share || { minutesUsed: 0, textsUsed: 0, conversations: 0, percentOfUsedMinutes: 0 };
+    const quiet = !sh.minutesUsed && !sh.textsUsed && !sh.conversations;
+    return `
+      <div class="myplan-employee ${quiet ? 'is-quiet' : 'is-paid'}">
+        <div class="myplan-employee-top">
+          <div>
+            <div class="myplan-employee-name">${escapeHtml(g.name)}</div>
+            <div class="myplan-employee-plan">${quiet
+              ? 'Has not used any of the plan this month'
+              : `${sh.minutesUsed.toLocaleString()} min &middot; ${sh.textsUsed.toLocaleString()} replies &middot; ${sh.conversations.toLocaleString()} conversation${sh.conversations === 1 ? '' : 's'}`}</div>
+          </div>
+          ${!quiet && sh.percentOfUsedMinutes
+            ? `<div class="myplan-share"><b>${sh.percentOfUsedMinutes}%</b><span>of the minutes used</span></div>`
+            : ''}
+        </div>
+        ${(g.channelsAllowed && g.channelsAllowed.length) ? `
+        <div class="myplan-channels">
+          ${g.channelsAllowed.map(c => `<span class="myplan-chip">${names[c] || c}</span>`).join('')}
+        </div>` : ''}
+      </div>`;
+  }).join('');
+
+  const planName = (m.plan && m.plan.name) || 'Your plan';
+  const employeeCount = (m.agents || []).length;
+
+  box.innerHTML = `
+    <div class="pr-eyebrow">Your plan</div>
+    <div class="myplan-name">${escapeHtml(planName)}</div>
+    <p class="myplan-price">One plan for your whole business. ${employeeCount === 1
+      ? 'Your AI employee uses it.'
+      : `All ${employeeCount} of your AI employees share it`} — create as many as you need, and
+      they draw from the same monthly allowance.</p>
+
+    ${meter('Call minutes this month', m.minutes, 'minutes')}
+    ${meter('Text replies this month', m.texts, 'replies')}
+
+    <p class="hint" style="margin-top:4px;">${escapeHtml(aiWords[m.aiStatus] || '')}</p>
+
+    <div class="pr-eyebrow" style="margin-top:22px;">Who used it</div>
+    ${employees || '<p class="hint">You have no AI employees yet. Create one and it starts using your plan.</p>'}
+
+    <div class="myplan-actions">
+      <a href="wizard.html" class="btn btn-secondary">+ New AI employee</a>
+      <a href="dashboard.html" class="btn btn-secondary">Your AI employees</a>
+    </div>`;
+
+  /* There is nothing to choose an employee for any more: a plan is the
+     business's and covers all of them. `buyingFor` stays defined and
+     empty because the checkout call still accepts it — a payment made
+     from an employee's page records where it came from, which is
+     useful later and decides nothing. */
+  showBuyingFor();
+}
+
+/* Which AI employee the next plan is being bought for. */
+let buyingFor = null;
+
+function showBuyingFor() {
+  const line = document.getElementById('bill-buying-for');
+  if (!line) return;
+  if (!buyingFor) {
+    line.innerHTML = '';
+    return;
+  }
+  line.innerHTML = `Buying a plan for <b>${escapeHtml(buyingFor.name)}</b>. `
+    + '<a href="#" id="bill-buying-clear">Choose a different employee</a>';
+  const clear = document.getElementById('bill-buying-clear');
+  if (clear) {
+    clear.addEventListener('click', (e) => {
+      e.preventDefault();
+      buyingFor = null;
+      showBuyingFor();
+    });
+  }
+}
+/* ---------------------------------------------------------------------
+   THE PLANS, AND PAYING FOR ONE
+   Uses /plans/checkout — the same route the pricing page uses. It takes
+   the plan you picked and needs no plan created by hand, which is what
+   made the old button fail on every deployment.
+--------------------------------------------------------------------- */
+async function loadPlanChoices() {
+  const grid = document.getElementById('bill-plan-grid');
+  if (!grid) return;
+  let list = [];
+  try {
+    const r = await api('/plans');
+    /* The server groups them: { included: [...], own: [...] }. Reading
+       it as a flat array rendered an empty page — the plans were there
+       and nothing showed. AI-included plans come first because that is
+       what most owners want; the own-key plan is the deliberate
+       exception, not the default. */
+    list = [...((r && r.included) || []), ...((r && r.own) || [])];
+    if (!list.length && Array.isArray(r)) list = r;
+    if (!list.length && r && Array.isArray(r.plans)) list = r.plans;
+  } catch (e) {
+    grid.innerHTML = '<p class="pr-loading">We could not load the plans. Please refresh.</p>';
+    return;
+  }
+  if (!list.length) {
+    grid.innerHTML = '<p class="pr-loading">No plans are available right now.</p>';
+    return;
+  }
+
+  grid.innerHTML = list.map(p => `
+    <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:8px;">
+      <div><b style="font-size:1.05rem;">${escapeHtml(p.name)}</b></div>
+      <div style="font-size:1.4rem;font-weight:600;">${escapeHtml(p.priceMonthly || p.price || '')}</div>
+      <div class="hint" style="margin:0;">${escapeHtml(p.tagline || '')}</div>
+      <ul style="margin:6px 0 10px;padding-left:18px;font-size:0.85rem;line-height:1.5;">
+        ${(p.features || []).map(f => `<li>${escapeHtml(f)}</li>`).join('')}
+      </ul>
+      <button class="btn btn-primary btn-sm" data-pay-plan="${escapeHtml(p.id)}" style="margin-top:auto;">
+        Pay ${escapeHtml(p.price || '')}
+      </button>
+    </div>`).join('');
+
+  grid.querySelectorAll('[data-pay-plan]').forEach(btn => {
+    btn.addEventListener('click', () => payForPlan(btn.dataset.payPlan, btn));
+  });
+}
+
+/* ---------------------------------------------------------------------
+   SAYING SO WHEN IT FAILS
+   A payment that cannot open is an event, not a footnote. The banner
+   is shown, scrolled to, and left there — no toast, no three seconds,
+   nothing that depends on the person happening to look at the right
+   twelve pixels.
+--------------------------------------------------------------------- */
+function showPayAlarm(title, body, detail) {
+  const box = document.getElementById('bill-pay-alarm');
+  if (!box) { alert(title + '\n\n' + body); return; }
+  document.getElementById('bill-pay-alarm-title').textContent = title;
+  document.getElementById('bill-pay-alarm-body').textContent = body;
+  const d = document.getElementById('bill-pay-alarm-detail');
+  if (detail) { d.textContent = detail; d.hidden = false; } else { d.hidden = true; }
+  box.hidden = false;
+  try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* old browser */ }
+}
+function clearPayAlarm() {
+  const box = document.getElementById('bill-pay-alarm');
+  if (box) box.hidden = true;
+}
+
+async function payForPlan(planId, btn) {
+  const status = document.getElementById('bill-plans-status');
+  const say = (msg, cls) => { if (status) { status.textContent = msg; status.className = 'hint' + (cls ? ' ' + cls : ''); } };
+  clearPayAlarm();
+  if (btn) btn.disabled = true;
+  say('Opening the secure payment page…');
+
+  try {
+    const r = await api('/plans/checkout', {
+      method: 'POST',
+      /* The employee this plan is for. Without it the plan lands on the
+         account, where it covers every employee the business has. */
+      body: { plan: planId, agentId: buyingFor ? buyingFor.id : null },
+    });
+    if (!r.checkoutUrl) {
+      const e = new Error('Paddle created the payment but did not say where to send you.');
+      e.hint = 'This usually means the default payment link is not set in Paddle. '
+        + 'Press "Why is Pay not working?" below.';
+      throw e;
+    }
+
+    /* Kept so the return journey can be confirmed even if the redirect
+       arrives without its query string, which some payment pages do. */
+    try {
+      sessionStorage.setItem('hirealien_pending_payment',
+        JSON.stringify({
+          tracker: r.tracker || null, orderId: r.orderId || null, plan: planId,
+          agentId: buyingFor ? buyingFor.id : null,
+        }));
+    } catch { /* private browsing — the server still has the record */ }
+
+    window.location.href = r.checkoutUrl;
+    /* Nothing below this line runs: the browser is leaving. If it is
+       still here a moment later, the navigation did not happen, and
+       that silence is the fault being reported twice now. */
+    setTimeout(() => {
+      if (btn) btn.disabled = false;
+      showPayAlarm(
+        'The payment page did not open',
+        'Your browser was sent to the payment page but stayed here. An extension that blocks '
+        + 'scripts or redirects is the usual cause — try again in a private window, or press '
+        + '"Why is Pay not working?" below.',
+        r.checkoutUrl);
+    }, 4000);
+  } catch (e) {
+    if (btn) btn.disabled = false;
+    /* The server names the missing setting when it is a setup problem,
+       so show what it said rather than a generic apology — and show it
+       where it cannot be missed. */
+    const msg = (e && e.message) || 'We could not open the payment page.';
+    say(msg, 'bad');
+    showPayAlarm(msg, (e && e.hint) || 'Press "Why is Pay not working?" below and it will ask '
+      + 'Paddle directly what is wrong.', e && e.detail);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   ASKING THE SERVER TO ASK PADDLE
+   Everything the previous two rounds lacked: what the deployment itself
+   can see. No key or token is ever returned — only whether each is set,
+   and what Paddle said when the server used them.
+--------------------------------------------------------------------- */
+async function runPaymentSelfTest() {
+  const out = document.getElementById('bill-why-out');
+  const btn = document.getElementById('bill-why-btn');
+  if (!out) return;
+  out.hidden = false;
+  out.textContent = 'Asking Paddle…';
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api('/billing/paddle/selftest');
+    const rows = (r.checks || []).map(c => `
+      <li class="${c.ok ? 'ok' : 'bad'}">
+        <b>${escapeHtml(c.name)}</b><br><span>${escapeHtml(c.note || '')}</span>
+      </li>`).join('');
+    out.innerHTML = `
+      <p class="${r.ready ? 'ok' : 'bad'}"><b>${escapeHtml(r.summary || '')}</b></p>
+      <ul class="pay-selftest-list">${rows}</ul>
+      ${r.paymentPage ? `<p class="hint">In Paddle, your default payment link must be exactly:
+        <code>${escapeHtml(r.paymentPage)}</code></p>` : ''}`;
+  } catch (e) {
+    out.textContent = (e && e.message) || 'The check could not run.';
+  }
+  if (btn) btn.disabled = false;
+}
+
+/* ---------------------------------------------------------------------
+   COMING BACK FROM THE PAYMENT PAGE
+   The webhook is the authority, but it only fires once configured in
+   the payment provider's dashboard. Until then a customer would pay
+   and see nothing. So we ask the server to check with the provider
+   directly — the browser only says which payment to look at.
+--------------------------------------------------------------------- */
+async function confirmPaymentIfReturning() {
+  const params = new URLSearchParams(location.search);
+  if (!params.has('paid')) return;
+
+  const status = document.getElementById('bill-plans-status');
+  const say = (msg, cls) => { if (status) { status.textContent = msg; status.className = 'hint' + (cls ? ' ' + cls : ''); } };
+  say('Checking your payment\u2026');
+
+  let saved = {};
+  try { saved = JSON.parse(sessionStorage.getItem('hirealien_pending_payment') || '{}'); } catch { saved = {}; }
+
+  const body = {
+    tracker: params.get('tracker') || saved.tracker || null,
+    orderId: params.get('order_id') || saved.orderId || null,
+  };
+
+  /* A provider can take a moment to record a payment, so this is given a
+     few attempts before being called a failure. Paying and being told
+     "not completed" because we asked half a second too early would be
+     the worst outcome of all. */
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      const r = await api('/plans/confirm', { method: 'POST', body });
+      if (r.ok) {
+        say(r.alreadyActive
+          ? `Your ${r.planName || 'plan'} is active.`
+          : `Payment received. Your ${r.planName || 'plan'} is now active.`, 'ok');
+        try { sessionStorage.removeItem('hirealien_pending_payment'); } catch {}
+        await loadMyPlan();
+        return;
+      }
+      if (r.paid === false && attempt === 5) {
+        say('That payment has not been recorded as completed yet. If you did pay, it will switch on shortly.', 'bad');
+        return;
+      }
+    } catch (e) {
+      if (attempt === 5) {
+        say((e && e.message) || 'We could not confirm the payment yet. Please reload in a moment.', 'bad');
+        return;
+      }
+    }
+    await new Promise(r => setTimeout(r, 2000));
+  }
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+if (!LEAVING_FOR_LOGIN) {
+  loadMyPlan();
+  loadPlanChoices();
+  confirmPaymentIfReturning();
+  document.getElementById('bill-why-btn')?.addEventListener('click', runPaymentSelfTest);
+  setInterval(loadMyPlan, 10000);   // near-live, without hammering the server
+}
+</script>
+</body>
+</html>

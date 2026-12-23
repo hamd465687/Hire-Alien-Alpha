@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Hire Alien</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand brand-wordmark"><span class="seal"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien"> <defs> <linearGradient id="ha-head-1" x1="22%" y1="8%" x2="78%" y2="96%"> <stop offset="0%" stop-color="#E8F4FF"/> <stop offset="42%" stop-color="#7CC4FF"/> <stop offset="100%" stop-color="#2E7BFF"/> </linearGradient> <linearGradient id="ha-eye-1" x1="0%" y1="0%" x2="100%" y2="100%"> <stop offset="0%" stop-color="#00E5FF"/> <stop offset="100%" stop-color="#0A1420"/> </linearGradient> <radialGradient id="ha-glow-1" cx="50%" cy="46%" r="52%"> <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/> <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/> </radialGradient> </defs> <circle cx="32" cy="30" r="27" fill="url(#ha-glow-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25 C50 35.5 42 48 32 53 C22 48 14 35.5 14 25 C14 14.5 21.5 6 32 6 Z" fill="url(#ha-head-1)"/> <path d="M32 6 C42.5 6 50 14.5 50 25" stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"/> <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye-1)"/> <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye-1)"/> <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/> <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z" fill="#00E5FF"/> </svg></span>Hire Alien</div>
+    <a class="side-link active" href="dashboard.html">Dashboard</a>
+      <a class="side-link" href="deploy-agent.html">Channels</a>
+      <a class="side-link" href="billing.html">Billing</a>
+      <a class="side-link" href="settings.html">Settings</a>
+
+      <div class="side-gap"></div>
+      <a class="side-link side-quiet" href="wizard.html">+ New AI employee</a>
+      <a class="side-link side-quiet" href="support.html">Support</a>
+      <a class="side-link side-quiet" href="#" onclick="logout(); return false;">Log out</a>
+
+
+</aside>
+
+  <main class="main">
+      <!-- ================================================================
+           THE TOP OF THE DASHBOARD
+           ---------------------------------------------------------------
+           THE OWNER'S REPORT: "the layout of the AI usage card, voice
+           minutes etc is not professional, the text you can see is not
+           professional."
+
+           Both were true, and they had the same cause: five unrelated
+           things were being shown as five identical boxes in one row.
+           At a laptop width that is five narrow columns, so "1,240 of
+           3,500" wrapped onto two lines inside a box the same size as
+           the one holding an email address — and a figure that wraps
+           looks broken however correct it is.
+
+           What changed:
+             - the two things that RUN OUT (minutes and replies) are
+               now the primary pair, each with a large figure, its
+               allowance in smaller type beside it, a percentage, and a
+               bar. They are what an owner opens this page to check.
+             - the plan and the employee count are secondary and
+               narrower, because they are facts rather than meters.
+             - the account details are not a statistic and have left
+               the row entirely.
+             - every label says what the number IS, in the words a
+               business would use, with no "this month" repeated four
+               times down the row.
+      ================================================================= -->
+      <!-- The bell sits at the top of the page, which is where a
+           notification icon is looked for. -->
+      <div class="dash-bar-top">
+        <div class="dash-greet" id="dash-greet"></div>
+<!-- =========================================================
+           THE BELL
+           -------------------------------------------------------
+           THE OWNER'S REQUEST: "there is no notifications
+           alarm-type icon in which notifications from the admin or
+           other regarding account come into."
+
+           There was nowhere to tell a business anything: an
+           allowance about to run out, a channel that had stopped, a
+           message from us. It all either lived on a page they had
+           to think to visit, or was known only to the server.
+      ========================================================== -->
+      <div class="bell-wrap">
+        <button class="bell-btn" id="bell-btn" aria-label="Notifications" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="bell-badge" id="bell-badge" hidden>0</span>
+        </button>
+        <div class="bell-panel" id="bell-panel" hidden>
+          <div class="bell-head">
+            <strong>Notifications</strong>
+            <button class="bell-clear" id="bell-clear">Mark all read</button>
+          </div>
+          <div class="bell-list" id="bell-list"></div>
+        </div>
+      </div>
+      </div>
+
+      <!-- ================================================================
+           THE ACCOUNT-WIDE METERS ARE GONE, ON PURPOSE
+           ---------------------------------------------------------------
+           "On the dashboard there is no need to show call minutes
+            remaining, messages, your plan card — other than the
+            activity card, this should be separate for each AI
+            employee."
+
+           They were three statements about a pooled allowance that no
+           longer exists: a plan covers ONE AI employee, so a single
+           figure for the account is a statement about a pot nobody
+           has. The same three figures now sit on each employee's own
+           card below, where they can be acted on — you can see which
+           employee is spending what.
+      ================================================================= -->
+
+      <!-- ================================================================
+           THE ACTIVITY GRAPH
+           ---------------------------------------------------------------
+           THE OWNER'S REQUEST: "there is no AI activity graph shown
+           anywhere — it should be real, up-to-date daily activity
+           performance, and its goal is to improve every second, every
+           response, every functionality."
+
+           So this is not decoration. Every bar is counted from records
+           that survive a restart: messages from each employee's own
+           per-day counters, calls from the call records. A day with no
+           work is drawn as a zero rather than skipped, because a gap in
+           a graph reads as missing data.
+
+           And it carries the part that makes it about IMPROVING rather
+           than about volume: each headline figure is shown against the
+           same figure for the previous period of equal length, so the
+           page answers "are we getting better" and not only "how busy
+           were we".
+      ================================================================= -->
+      <section class="card activity-card" id="activity-card" style="margin-bottom:20px;">
+        <div class="activity-head">
+          <div>
+            <h2 class="activity-title">Activity</h2>
+            <p class="activity-sub" id="act-sub">Loading&hellip;</p>
+          </div>
+          <div class="activity-range" id="act-range">
+            <button class="range-btn is-on" data-days="14">14 days</button>
+            <button class="range-btn" data-days="30">30 days</button>
+          </div>
+        </div>
+
+        <div class="activity-kpis" id="act-kpis"></div>
+        <div class="activity-chart" id="act-chart"></div>
+        <div class="activity-legend">
+          <span><i class="k-msg"></i> Messages answered</span>
+          <span><i class="k-call"></i> Calls answered</span>
+        </div>
+      </section>
+
+<div class="paddle-wrap" id="paddle-checkout-wrap">
+        <div class="paddle-head">
+          <div>
+            <div class="paddle-title">Plan &amp; billing</div>
+            <div class="paddle-sub">Your card details go straight to our payment provider &mdash; they never touch our servers.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="paddle-close">Close</button>
+        </div>
+        <div class="paddle-plans">
+          <button class="paddle-plan selected" data-plan="monthly"><b>From $100</b><span>per month</span></button>
+        </div>
+        <div class="paddle-checkout-frame"></div>
+        <div class="paddle-status" id="paddle-status"></div>
+      </div>
+
+    <div class="page-head">
+      <h1>Your AI employees</h1>
+      <a href="wizard.html" class="btn btn-primary">+ Create new AI employee</a>
+    </div>
+
+    <div class="card" id="usage-card" style="margin-bottom:20px;"></div>
+
+    <div id="agent-list"></div>
+
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <div class="icon-wrap"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg></div>
+      <h3>No AI employees yet</h3>
+      <p>Create your first one — pick a role, then download the app to finish setup.</p>
+      <a href="wizard.html" class="btn btn-primary">Create your first AI employee</a>
+    </div>
+  </main>
+</div>
+
+<script src="js/cookie-consent.js"></script>
+<script src="js/site-config.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/app.js"></script>
+<script src="js/paddle-checkout.js"></script>
+<script>
+(async () => {
+  let user = requireAuth();
+  if (!user) return;
+
+  const params = new URLSearchParams(window.location.search);
+
+  /* =====================================================================
+     COMING BACK FROM A PAYMENT, AND BEING TOLD SO
+     ---------------------------------------------------------------------
+     Every payment route already returned the customer here with a
+     parameter saying what they had done — ?subscribed=1, ?welcome=1,
+     ?credit=1 — and NOTHING ON THIS PAGE READ ANY OF THEM. So a
+     successful payment ended on a dashboard that looked exactly as it
+     had before: same plan badge, same empty state, no acknowledgement
+     of any kind. Combined with the sign-out that used to happen, a
+     customer had no evidence at all that their money had done anything.
+
+     The plan itself is switched on by the signed webhook, not by this
+     page — a browser arriving with a parameter in its address proves
+     nothing about a payment, and anybody can type one. So this says
+     "received" rather than "active", refreshes the account from the
+     server, and checks once more a few seconds later for the webhook
+     that does decide. The parameter is then removed from the address so
+     a refresh does not replay the message.
+  ===================================================================== */
+  const paidWith = params.has('subscribed') ? 'subscription'
+    : params.has('welcome') ? 'plan'
+    : params.has('credit') ? 'credit'
+    : null;
+
+  if (paidWith) {
+    toast(paidWith === 'credit'
+      ? 'Payment received — your credit is being added.'
+      : 'Payment received — thank you. Setting up your plan now.');
+    window.history.replaceState({}, '', 'dashboard.html');
+
+    /* The webhook usually lands within a second or two of the customer
+       being redirected, but not always before this page loads. One
+       delayed re-read means the plan appears without the customer
+       having to refresh and wonder. */
+    setTimeout(() => {
+      refreshCurrentUser()
+        .then((u) => {
+          /* Only reload if the account actually changed, so this can
+             never become a page that refreshes itself forever. The
+             parameter has already been stripped from the address, so
+             the reload lands on a plain dashboard. */
+          if (u && u.plan && u.plan !== (user && user.plan)) location.reload();
+        })
+        .catch(() => {});
+    }, 6000);
+  }
+
+  if (params.get('cancelled') === '1') {
+    toast('Payment cancelled — nothing was charged.');
+    window.history.replaceState({}, '', 'dashboard.html');
+  }
+
+  if (params.get('upgraded') === '1' && params.get('session_id')) {
+    try {
+      await confirmCheckout(params.get('session_id'));
+      toast('Seat added — you can create another AI employee now.');
+      window.history.replaceState({}, '', 'dashboard.html');
+    } catch (err) {
+      toast(err.message);
+    }
+  }
+
+  try {
+    user = await refreshCurrentUser();
+  } catch (err) { /* fall back to cached user */ }
+
+  /* The email and plan badge lived in the old sidebar. They are in the
+       account card now; guarded so a missing one cannot break the page. */
+    const tagEl = document.getElementById('user-tag');
+    if (tagEl) tagEl.textContent = user.email;
+
+  const roleIcons = {
+    support: '<svg class="icon" viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2" y="13" width="4" height="6" rx="1.5"/><rect x="18" y="13" width="4" height="6" rx="1.5"/><path d="M20 19v1a2 2 0 0 1-2 2h-3"/></svg>',
+    orders: '<svg class="icon" viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5V2z"/><line x1="9" y1="7" x2="15" y2="7"/><line x1="9" y1="11" x2="15" y2="11"/></svg>',
+    receptionist: '<svg class="icon" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    appointment: '<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>',
+    complaint: '<svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15.5" r="0.5" fill="currentColor"/></svg>',
+    hr: '<svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    custom: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  };
+
+  let agents = [];
+  let billing;
+  try {
+    agents = await fetchAgents();
+    billing = await fetchBillingStatus();
+  } catch (err) {
+    toast(err.message);
+    return;
+  }
+
+  /* The plan badge moved into the account card on this page. */
+  const planBadge = document.getElementById('plan-badge');
+  if (planBadge) {
+    planBadge.textContent = billing.covered > 0 ? 'On a plan' : 'No plan yet';
+  }
+
+  /* This card counts the AI employees that are actually working. One
+     plan covers the business and all of them share it, so the count is
+     either all of them or none — and "none" is the thing the owner
+     needs to see, because it means the shop looks open and nobody is
+     answering. There is no free trial to carry anyone. */
+  const covered = billing.covered != null ? billing.covered : agents.length;
+  const notCovered = billing.notCovered != null ? billing.notCovered : 0;
+  const usageNote = notCovered > 0 || covered === 0
+    ? 'Your business has no plan, so your AI employees are not answering anybody. Choose a plan on the Billing page and all of them start.'
+    : 'Your plan covers every AI employee you have, and they share its allowance.';
+
+  document.getElementById('usage-card').innerHTML = `
+    <span class="icon-tag">Usage</span>
+    <h3><span class="count-up" data-target="${covered}">0</span> of ${agents.length} AI employee${agents.length === 1 ? '' : 's'} working</h3>
+    <p style="margin:0;">${usageNote}</p>
+  `;
+  if (typeof runCountUps === 'function') runCountUps();
+
+  /* =====================================================================
+     DRAWN HERE, AND DRAWN AGAIN EVERY TEN SECONDS
+     ---------------------------------------------------------------------
+     These cards carry the only live figures left on this page, and they
+     used to be painted once when the page opened and never again. An
+     owner who sat watching their dashboard while the AI took a call saw
+     nothing move.
+
+     So the drawing is a named function, published for the refresh loop
+     at the bottom of the page to call. It re-fetches its own figures —
+     stale numbers redrawn on a timer would be worse than not redrawing
+     at all, because they would look live.
+  ===================================================================== */
+  window.redrawAgentCards = drawAgentCards;
+  await drawAgentCards(agents);
+
+  async function drawAgentCards(known) {
+    const agents = known || (await api('/agents').catch(() => ({ agents: [] }))).agents || [];
+    const listEl = document.getElementById('agent-list');
+    const emptyEl = document.getElementById('empty-state');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+
+    if (agents.length === 0) {
+      if (emptyEl) emptyEl.style.display = 'block';
+    } else {
+      if (emptyEl) emptyEl.style.display = 'none';
+    /* Business names, roles and channel names all come from user input
+       and go straight into HTML here. Escaped, because a business called
+       "Joe's <b>Pizza</b>" should render as its name and not as markup —
+       and because the same hole is how a hostile account would attack
+       the owner's own dashboard. */
+    const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"']/g,
+      ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+    /* A section per AI employee: what it is, whether it is running,
+       which channels it answers on, and what it has used this month.
+       Everything an owner asks at a glance, without opening anything. */
+    const [planInfo, usageByAgent] = await Promise.all([
+      api('/plans/mine').catch(() => null),
+      Promise.resolve(null),
+    ]);
+    const perAgent = {};
+    if (planInfo && Array.isArray(planInfo.agents)) {
+      planInfo.agents.forEach(g => { perAgent[g.id] = g; });
+    }
+
+    for (const a of agents) {
+      const div = document.createElement('div');
+      div.className = 'agent-card';
+
+      /* Channels are fetched per agent. One slow or failed call must not
+         blank the whole dashboard, so each is caught on its own. */
+      let channels = [];
+      try {
+        const cs = await api(`/agents/${a.id}/connections`);
+        channels = (cs.connections || []).filter(x => x.status === 'live' || x.status === 'connected');
+      } catch { /* shown as "none connected yet" */ }
+
+      const use = perAgent[a.id] || { minutesUsed: 0, conversations: 0, plan: null };
+      const live = a.status === 'live';
+      const CH_LABEL = { whatsapp: 'WhatsApp', instagram: 'Instagram', messenger: 'Messenger',
+                         website: 'Website', phone: 'Phone' };
+
+      div.innerHTML = `
+        <div class="agent-top">
+          <div class="agent-info">
+            <div class="agent-avatar">${roleIcons[a.role] || roleIcons.custom}</div>
+            <div>
+              <div class="agent-name">${escapeHtml(a.name)}</div>
+              <div class="agent-meta">${escapeHtml(a.role)} &middot; ${escapeHtml(a.tone || 'friendly')} tone</div>
+            </div>
+          </div>
+          <span class="status-pill ${live ? 'live' : 'paused'}"><span class="dot"></span>${live ? 'Live' : 'Paused'}</span>
+        </div>
+
+        <div class="agent-stats">
+          <div><b>${use.conversations.toLocaleString()}</b><span>conversations</span></div>
+          <div><b>${use.minutesUsed.toLocaleString()}</b><span>call minutes</span></div>
+          <div><b>${channels.length}</b><span>channel${channels.length === 1 ? '' : 's'} connected</span></div>
+        </div>
+
+        <!-- ============================================================
+             WHAT THIS EMPLOYEE HAS USED OF ITS OWN PLAN
+             ---------------------------------------------------------
+             Three figures, in percent: how much of the BUSINESS'S
+             plan this particular employee has taken out of the month.
+             Its calls, its replies, its AI.
+
+             These were "what it used of its own plan" when each
+             employee had one. They are shares of one shared plan now,
+             which means they still differ from employee to employee —
+             an employee that answered nobody really is at nothing —
+             while adding up to the plan's usage rather than each
+             claiming a whole allowance.
+
+             The account-wide meters that used to sit at the top of
+             this page are still gone: a bare total says nothing about
+             which employee to look at, which is the question this
+             page exists to answer.
+        ============================================================= -->
+        ${use.plan ? `
+        <div class="agent-usage">
+          <div class="agent-usage-head">What it has taken out of your shared ${escapeHtml(
+            use.plan.name || 'plan')} this month</div>
+          ${(() => {
+            const sh = use.share || {};
+            const n = v => (Number(v) || 0).toLocaleString();
+            /* THE COUNT AS WELL AS THE PERCENTAGE.
+
+               A percentage alone is unreadable at the small end, which
+               is where a business starts: two replies out of eleven
+               thousand is a true 0.018% and tells the owner nothing.
+               The count never rounds, so it is always worth something.
+               "<1%" is shown where the bar has been rounded up, so the
+               bar is legible without the number overstating. */
+            return [
+              ['Call minutes', sh.percentOfPlanMinutes, sh.minutesUnder1,
+                `${n(sh.minutesUsed)} of ${n(sh.planMinutes)} min`],
+              ['Text replies', sh.percentOfPlanTexts, sh.textsUnder1,
+                `${n(sh.textsUsed)} of ${n(sh.planTexts)}`],
+              ['AI', sh.percentOfPlanAi, sh.aiUnder1, ''],
+            ].filter(([, p]) => typeof p === 'number').map(([label, p, under, counts]) => `
+              <div class="agent-usage-row">
+                <span class="agent-usage-label">${label}</span>
+                <span class="agent-usage-bar"><i style="width:${Math.min(100, p)}%${
+                  p > 0 ? '' : ';min-width:0'}"
+                  class="${p >= 90 ? 'is-high' : ''}"></i></span>
+                <span class="agent-usage-pct">${under ? '&lt;1' : p}%${
+                  counts ? `<small>${counts}</small>` : ''}</span>
+              </div>`).join('');
+          })()}
+        </div>` : `
+        <div class="agent-usage is-none">
+          <div class="agent-usage-head">Your business has no plan, so your AI employees are
+            answering nobody. <a href="billing.html">Choose a plan</a>.</div>
+        </div>`}
+
+        <div class="agent-channels">
+          ${channels.length
+            ? channels.map(ch => `<span class="ch-pill">${escapeHtml(CH_LABEL[ch.channel] || ch.channel)}</span>`).join('')
+            : '<span class="ch-none">No channels yet &mdash; connect one so customers can reach it.</span>'}
+        </div>
+
+        <div class="agent-actions">
+          <a href="deploy-agent.html?id=${encodeURIComponent(a.id)}" class="btn btn-primary btn-sm">Channels</a>
+          <a href="deploy.html?id=${encodeURIComponent(a.id)}" class="btn btn-secondary btn-sm">Get the app</a>
+        </div>`;
+      listEl.appendChild(div);
+      }
+    }
+  }
+})();
+</script>
+<script>
+document.querySelectorAll('.paddle-plan').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.paddle-plan').forEach(x => x.classList.remove('selected'));
+  b.classList.add('selected');
+  // Re-open on the newly chosen plan so the price shown is the price charged.
+  if (document.querySelector('.paddle-checkout-frame').children.length) startCheckout();
+}));
+document.getElementById('paddle-close').addEventListener('click', () => {
+  document.getElementById('paddle-checkout-wrap').classList.remove('open');
+});
+</script>
+<script>
+/* Show the Pro card only when card payments are actually available.
+   A Subscribe button that cannot take money is worse than none. */
+(async function () {
+  try {
+    const who = await api('/billing/provider');
+    if (who.provider === 'safepay' && who.plan) {
+      /* THE SUBSCRIPTION CARD MOVED TO billing.html.
+
+         This still filled pro-amount, pro-card and pro-subscribe after
+         they were moved, so every dashboard load threw "Cannot read
+         properties of null" on the first of them — and everything
+         after it in this block silently never ran. A customer sees
+         nothing; the next feature added here dies quietly.
+
+         The dashboard now only hides the notice and links onward. */
+      /* `notice` was a variable declared alongside the card that moved
+           away. Referencing it now is a ReferenceError, which does the
+           same damage as the null: everything after it stops. */
+    } else {
+      /* No payment provider. Same reasoning as the Hire Alien AI card:
+         hiding it silently made a missing configuration look like a
+         missing feature. Only the owner ever sees this, because a live
+         deployment has the keys. */
+      /* pro-card moved to billing.html. Reaching for it here threw
+         "Cannot read properties of null" on every dashboard load, and
+         silently stopped everything after it in this block. */
+        '<div class="pro-head"><span class="pro-name">Subscriptions are not switched on</span></div>' +
+        '<p style="font-size:.85rem;color:var(--text-muted);line-height:1.65;">Nobody can subscribe until you connect a payment provider. ' +
+        'Add your Safepay keys on the server and restart &mdash; see COMPLETE-MANUAL.md, Part C.</p>' +
+        '<p class="pb-note">Only you see this message.</p>';
+    }
+  } catch { /* a failure here must not stop the page rendering */ }
+})();
+</script>
+<script>
+/* AI Usage Credit — deliberately its own card, never merged with the
+   platform subscription. A customer who sees one number cannot tell
+   what they have actually paid for, and section 8 is explicit about
+   keeping them apart. */
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  let account = null;
+
+
+  
+
+  $('aie-btn')?.addEventListener('click', async () => {
+    const st = $('aie-status');
+    st.textContent = 'Turning on…';
+    try {
+      const r = await api('/managed-ai/enable', { method: 'POST' });
+      /* The privacy consequence is shown at the moment of choosing,
+         not buried in a policy nobody opens. */
+      st.className = 'aic-status';
+      st.textContent = r.notice;
+      setTimeout(loadAiCredit, 2500);
+    } catch (err) {
+      st.className = 'aic-status bad';
+      st.textContent = err.message;
+    }
+  });
+
+  loadAiCredit();
+  // Live: costs update while the page is open.
+  setInterval(loadAiCredit, 20000);
+  // A purchase returns here; reflect the new balance without a refresh.
+  const params = new URLSearchParams(location.search);
+  if (params.get('credit')) setTimeout(loadAiCredit, 1500);
+
+  /* Someone clicked a pack on the pricing page or in the app. Take them
+     straight to paying for that amount rather than making them find it
+     again — they already chose. */
+  const wanted = params.get('buy') || params.get('pack');
+  if (wanted) {
+    setTimeout(async () => {
+      try {
+        const acct = await api('/managed-ai/account');
+        if (!acct.available) return;
+        if (!acct.enabled) await api('/managed-ai/enable', { method: 'POST' });
+        const r = await api('/managed-ai/buy-credit', { method: 'POST', body: { amount: Number(wanted) } });
+        if (r.checkoutUrl) location.href = r.checkoutUrl;
+      } catch (err) {
+        const s = $('aic-status') || $('aie-status');
+        if (s) { s.className = 'aic-status bad'; s.textContent = err.message; }
+      }
+    }, 1200);
+  }
+})();
+</script>
+
+<script>
+/* The dashboard's own live figures.
+
+   Minutes are the number an owner checks most — they are what runs out
+   and stops the phone being answered — so they are the first thing on
+   the page and they refresh on their own every ten seconds. No AI cost
+   is shown here: that is our cost, not theirs. */
+(function dashboardLive() {
+  const $ = (id) => document.getElementById(id);
+  const n = (v) => Number(v || 0).toLocaleString();
+
+  /* The two account-wide meters that used to be painted here are gone
+     with the cards they filled. Each employee's own figures are drawn
+     on its own card instead — see renderAgents(). */
+
+  async function load() {
+    try {
+      const [plan, agents, me] = await Promise.all([
+        api('/plans/mine').catch(() => null),
+        api('/agents').catch(() => ({ agents: [] })),
+        api('/auth/me').catch(() => null),
+      ]);
+      const u = (me && (me.user || me)) || {};
+      const greet = $('dash-greet');
+      if (greet) {
+        const h = new Date().getHours();
+        const part = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+        greet.innerHTML = part + (u.name ? ', <b>' + String(u.name).split(' ')[0].replace(/</g, '&lt;') + '</b>' : '');
+      }
+      if ($('dash-acct')) {
+        $('dash-acct').innerHTML = [u.company, u.name, u.email].filter(Boolean)
+          .map(x => '<span>' + String(x).replace(/</g, '&lt;') + '</span>').join('');
+      }
+
+      /* THE FIGURES ON THE EMPLOYEE CARDS HAVE TO MOVE TOO.
+
+         Nothing account-wide is painted here any more — the meters
+         that used to be went with the pooled-account card. But the
+         figures that replaced them, on each employee's card, were
+         drawn ONCE when the page opened and never again, while this
+         loop went on ticking every ten seconds refreshing a greeting.
+
+         An owner watching their dashboard while the AI took a call saw
+         nothing change and reasonably concluded it was not counting.
+         So the cards are redrawn here, on the same ten seconds. */
+      void plan;
+      if (typeof window.redrawAgentCards === 'function') {
+        await window.redrawAgentCards().catch(() => { /* a failed redraw must not blank the page */ });
+      }
+    } catch (err) {
+      /* The greeting and the account line are cosmetic; a failure here
+         must not blank the page. */
+    }
+  }
+  load();
+  setInterval(load, 10000);
+
+  /* =====================================================================
+     THE ACTIVITY GRAPH
+     ---------------------------------------------------------------------
+     Drawn as inline SVG rather than with a charting library: the page
+     already loads no framework, and a graph of fourteen numbers does
+     not justify shipping one to every customer.
+  ===================================================================== */
+  let actDays = 14;
+
+  function trendMark(pct) {
+    if (pct === null || pct === undefined) return '';
+    if (pct === 0) return '<span class="trend flat">no change</span>';
+    const better = pct > 0;
+    return `<span class="trend ${better ? 'up' : 'down'}">${better ? '▲' : '▼'} ${Math.abs(pct)}%</span>`;
+  }
+
+  function paintKpis(sum) {
+    const box = $('act-kpis');
+    if (!box) return;
+    const ms = sum.avgResponseMs;
+    box.innerHTML = [
+      { label: 'Messages answered', value: n(sum.messages), trend: trendMark(sum.trend.messages) },
+      { label: 'Calls answered', value: n(sum.calls), trend: trendMark(sum.trend.calls) },
+      { label: 'Minutes on calls', value: n(sum.callMinutes), trend: '' },
+      {
+        label: 'Average reply',
+        value: ms === null ? '—' : (ms >= 1000 ? (ms / 1000).toFixed(1) + 's' : ms + 'ms'),
+        trend: trendMark(sum.trend.speed),
+      },
+      {
+        label: 'Handled without a person',
+        value: sum.handledAlonePercent === null ? '—' : sum.handledAlonePercent + '%',
+        trend: '',
+      },
+    ].map(k => `<div class="kpi">
+        <div class="kpi-label">${k.label}</div>
+        <div class="kpi-value">${k.value} ${k.trend}</div>
+      </div>`).join('');
+  }
+
+  function paintChart(rows) {
+    const box = $('act-chart');
+    if (!box) return;
+
+    const peak = Math.max(1, ...rows.map(r => r.total));
+    const w = 100 / rows.length;
+
+    /* A stacked bar per day: messages, then calls on top. Titles carry
+       the exact figures, because a graph you cannot read a number off
+       is decoration. */
+    box.innerHTML = `<div class="chart-bars" style="--peak:${peak}">` + rows.map((r, i) => {
+      const mh = (r.messages / peak) * 100;
+      const ch = (r.calls / peak) * 100;
+      const d = new Date(r.day + 'T00:00:00');
+      const label = d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      const isToday = i === rows.length - 1;
+      return `<div class="chart-col" style="width:${w}%"
+                   title="${label} — ${r.messages} message${r.messages === 1 ? '' : 's'}, ${r.calls} call${r.calls === 1 ? '' : 's'}${r.avgResponseMs ? ', avg ' + r.avgResponseMs + 'ms' : ''}">
+          <div class="chart-stack">
+            <div class="chart-seg seg-call" style="height:${ch}%"></div>
+            <div class="chart-seg seg-msg" style="height:${mh}%"></div>
+          </div>
+          <div class="chart-tick${isToday ? ' is-today' : ''}">${isToday ? 'Today' : d.getDate()}</div>
+        </div>`;
+    }).join('') + '</div>';
+  }
+
+  async function loadActivity() {
+    const sub = $('act-sub');
+    try {
+      const d = await api('/dashboard/activity?days=' + actDays);
+      const rows = d.rows || [];
+      paintChart(rows);
+      paintKpis(d.summary);
+
+      if (!d.hasAgents) {
+        sub.textContent = 'Create an AI employee and its work will appear here.';
+      } else if (!d.summary.messages && !d.summary.calls) {
+        sub.textContent = `Nothing yet in the last ${actDays} days. Every message and call your AI handles is counted here.`;
+      } else {
+        const busiest = d.summary.busiestDay;
+        sub.textContent = `The last ${actDays} days`
+          + (busiest && busiest.total
+            ? ` · busiest was ${new Date(busiest.day + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long' })} with ${busiest.total}`
+            : '');
+      }
+    } catch (err) {
+      if (sub) sub.textContent = 'Could not load the activity just now.';
+    }
+  }
+
+  const range = $('act-range');
+  if (range) {
+    range.addEventListener('click', (e) => {
+      const btn = e.target.closest('.range-btn');
+      if (!btn) return;
+      actDays = Number(btn.dataset.days) || 14;
+      range.querySelectorAll('.range-btn').forEach(b => b.classList.toggle('is-on', b === btn));
+      loadActivity();
+    });
+  }
+  loadActivity();
+  /* A minute is the right cadence: the figures are per-day, so a
+     ten-second refresh would redraw the same graph six times for
+     nothing. */
+  setInterval(loadActivity, 60000);
+
+  /* =====================================================================
+     THE BELL
+  ===================================================================== */
+  const bellBtn = $('bell-btn');
+  const bellPanel = $('bell-panel');
+
+  function timeAgo(iso) {
+    const secs = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+    if (secs < 90) return 'just now';
+    const mins = Math.round(secs / 60);
+    if (mins < 60) return mins + ' min ago';
+    const hrs = Math.round(mins / 60);
+    if (hrs < 24) return hrs + (hrs === 1 ? ' hour ago' : ' hours ago');
+    const days = Math.round(hrs / 24);
+    return days === 1 ? 'yesterday' : days + ' days ago';
+  }
+
+  async function loadBell() {
+    if (!bellBtn) return;
+    try {
+      const d = await api('/dashboard/notifications');
+      const rows = d.notifications || [];
+      const badge = $('bell-badge');
+      if (badge) {
+        /* Never rendered as "0": a badge showing zero is a badge that
+           is wrong, and it flashed one for a moment after marking
+           everything read. */
+        badge.hidden = !d.unread;
+        if (d.unread) badge.textContent = d.unread > 9 ? '9+' : String(d.unread);
+      }
+      bellBtn.classList.toggle('has-unread', !!d.unread);
+
+      const listEl = $('bell-list');
+      if (!listEl) return;
+      if (!rows.length) {
+        listEl.innerHTML = '<p class="bell-empty">Nothing yet. Anything about your account, your '
+          + 'channels or your plan will appear here.</p>';
+        return;
+      }
+      listEl.innerHTML = rows.map(x => `
+        <div class="bell-item ${x.read ? '' : 'is-unread'} kind-${x.kind}">
+          <div class="bell-item-top">
+            <strong>${String(x.title).replace(/</g, '&lt;')}</strong>
+            <span class="bell-when">${timeAgo(x.at)}</span>
+          </div>
+          ${x.body ? `<p>${String(x.body).replace(/</g, '&lt;')}</p>` : ''}
+          ${x.href ? `<a href="${String(x.href).replace(/"/g, '')}">Open</a>` : ''}
+          ${x.from === 'admin' ? '<span class="bell-from">from Hire Alien</span>' : ''}
+        </div>`).join('');
+    } catch (err) { /* a bell is never worth an error on the page */ }
+  }
+
+  if (bellBtn) {
+    bellBtn.addEventListener('click', async () => {
+      const open = bellPanel.hidden;
+      bellPanel.hidden = !open;
+      bellBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        await loadBell();
+        /* Opening the panel IS reading them, which is what every bell
+           on the web does and what an owner expects. */
+        try { await api('/dashboard/notifications/read', { method: 'POST', body: {} }); } catch {}
+        setTimeout(loadBell, 400);
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (bellPanel.hidden) return;
+      if (e.target.closest('.bell-wrap')) return;
+      bellPanel.hidden = true;
+      bellBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    loadBell();
+    setInterval(loadBell, 45000);
+  }
+})();
+</script>
+</body>
+</html>

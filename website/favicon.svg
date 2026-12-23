@@ -1,0 +1,52 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hire Alien">
+  <defs>
+    <!-- Lit from the upper left, so the head reads as a solid object
+         catching light rather than a flat silhouette. -->
+    <linearGradient id="ha-head" x1="22%" y1="8%" x2="78%" y2="96%">
+      <stop offset="0%" stop-color="#E8F4FF"/>
+      <stop offset="42%" stop-color="#7CC4FF"/>
+      <stop offset="100%" stop-color="#2E7BFF"/>
+    </linearGradient>
+    <linearGradient id="ha-eye" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#0A1420"/>
+    </linearGradient>
+    <radialGradient id="ha-glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity=".42"/>
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- The cast glow. Subtle: it suggests the mark is emitting light
+       without turning the whole logo into a blur. -->
+  <circle cx="32" cy="30" r="27" fill="url(#ha-glow)"/>
+
+  <!-- The head. A tapered oval rather than a circle, because the taper
+       is what makes it read as a face at 16px in a browser tab. -->
+  <path d="M32 6
+           C42.5 6 50 14.5 50 25
+           C50 35.5 42 48 32 53
+           C22 48 14 35.5 14 25
+           C14 14.5 21.5 6 32 6 Z"
+        fill="url(#ha-head)"/>
+
+  <!-- A lit rim along the top left, which is what sells the volume. -->
+  <path d="M32 6 C42.5 6 50 14.5 50 25"
+        stroke="#F0F8FF" stroke-opacity=".75" stroke-width="1.6"
+        stroke-linecap="round" fill="none"/>
+
+  <!-- The eyes. Angled inward: the angle is the whole expression, and
+       without it the mark looks like a bug rather than a colleague. -->
+  <ellipse cx="24" cy="26" rx="5.4" ry="7.6" transform="rotate(-16 24 26)" fill="url(#ha-eye)"/>
+  <ellipse cx="40" cy="26" rx="5.4" ry="7.6" transform="rotate(16 40 26)" fill="url(#ha-eye)"/>
+
+  <!-- Catchlights. Two tiny highlights are the difference between eyes
+       that look alive and eyes that look painted on. -->
+  <circle cx="22.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/>
+  <circle cx="38.4" cy="22.8" r="1.5" fill="#FFFFFF" fill-opacity=".92"/>
+
+  <!-- A lightning bolt for the mouth: the "hire" is the product, the
+       spark is what it does. Small, so it never dominates. -->
+  <path d="M33.6 37.5 L29.4 43.4 L32.2 43.4 L30.6 48 L35.2 41.8 L32.3 41.8 Z"
+        fill="#00E5FF"/>
+</svg>

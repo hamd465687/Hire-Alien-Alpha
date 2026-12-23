@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Deletion — Hire Alien</title>
+<meta name="description" content="Check the status of a data deletion request, or ask for your data to be deleted.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+<style>
+  /* =====================================================================
+     This page exists for two reasons, and both are requirements rather
+     than decoration.
+
+     Meta will not approve an app without a reachable data deletion
+     route, and Advanced Access — the only way an ordinary customer's
+     message is delivered at all — depends on that approval. The address
+     of this page is what Meta's callback hands back to the person who
+     asked, alongside a confirmation code, so it has to answer honestly
+     about a specific request rather than being a page of prose.
+  ===================================================================== */
+  .legal { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
+  .legal h2 { font-size: 1.3rem; margin-top: 2em; }
+  .legal p, .legal li { color: var(--text-muted); line-height: 1.75; }
+  .legal-notice {
+    background: rgba(232,185,91,0.07); border: 1px solid var(--gold-dim);
+    border-radius: 10px; padding: 16px 18px; margin-bottom: 32px; font-size: 0.88rem;
+  }
+  .dd-status { border-radius: 12px; padding: 18px 20px; margin: 22px 0;
+    border: 1px solid var(--border); background: rgba(255,255,255,.04); }
+  .dd-status.done { border-color: rgba(34,197,94,.35); background: rgba(34,197,94,.07); }
+  .dd-status.pending { border-color: rgba(245,158,11,.35); background: rgba(245,158,11,.07); }
+  .dd-status.missing { border-color: rgba(239,68,68,.3); background: rgba(239,68,68,.06); }
+  .dd-status h3 { margin: 0 0 8px; font-size: 1rem; color: var(--text); }
+  .dd-status p { margin: 0; font-size: .9rem; }
+  .dd-code { font-family: var(--font-mono); font-size: .82rem; word-break: break-all; color: var(--text); }
+  .dd-form { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; }
+  .dd-form input { flex: 1 1 260px; padding: 11px 13px; border-radius: 9px;
+    border: 1px solid var(--border); background: rgba(255,255,255,.05); color: var(--text);
+    font-family: var(--font-mono); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<nav class="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand-wordmark">Hire Alien</a>
+    <div class="nav-links" id="nav-links"><span id="nav-auth"></span></div>
+  </div>
+</nav>
+
+<div class="legal">
+  <h1>Data deletion</h1>
+
+  <div class="legal-notice">
+    If you arrived here from Facebook or Instagram with a confirmation code,
+    your request has already been received. Enter the code below to see where it stands.
+  </div>
+
+  <div class="dd-form">
+    <input type="text" id="dd-code" placeholder="Confirmation code, e.g. del_a1b2c3…" autocomplete="off">
+    <button class="btn btn-primary" id="dd-check">Check status</button>
+  </div>
+  <div id="dd-result"></div>
+
+  <h2>What gets deleted</h2>
+  <p>
+    When you remove Hire Alien from your Facebook or Instagram settings, or ask for your data to be
+    deleted, we delete the data that belongs to you:
+  </p>
+  <ul>
+    <li>the connection between your Facebook Page, Instagram account or WhatsApp number and this service</li>
+    <li>the access token we were given, so it can no longer be used</li>
+    <li>the message conversations that arrived through those channels</li>
+  </ul>
+
+  <h2>What is not ours to delete</h2>
+  <p>
+    The AI and the business documents it reads live on the business owner's own computer, not on our
+    servers. We cannot reach into that computer and we never hold a copy. If a business has your
+    details in their own records, ask them directly — and if you are that business owner, delete the
+    documents from the app's folder on your own machine.
+  </p>
+  <p>
+    We also keep a record that a deletion request was made and carried out, identified only by the
+    confirmation code and a one-way hash. Keeping the plain identifier of someone who asked to be
+    forgotten would defeat the request, and keeping no record at all would leave us unable to answer
+    this page.
+  </p>
+
+  <h2>Asking without a code</h2>
+  <p>
+    Email <span id="dd-email">our support address</span> from the address connected to your account,
+    or remove the app in your Facebook or Instagram settings, which starts the same process
+    automatically.
+  </p>
+</div>
+
+<script src="js/site-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById('dd-email').textContent =
+    (window.SITE_CONFIG && SITE_CONFIG.supportEmail) || 'support';
+
+  const API = (window.API_BASE) ||
+    (location.protocol.startsWith('http') ? location.origin + '/api' : 'http://localhost:4000/api');
+
+  function show(html) { document.getElementById('dd-result').innerHTML = html; }
+
+  async function check() {
+    const code = document.getElementById('dd-code').value.trim();
+    if (!code) { show('<div class="dd-status missing"><h3>Enter your confirmation code</h3><p>It begins with <span class="dd-code">del_</span> and was shown to you by Facebook or Instagram.</p></div>'); return; }
+
+    show('<div class="dd-status"><p>Checking…</p></div>');
+    try {
+      const r = await fetch(`${API}/meta/data-deletion/status/${encodeURIComponent(code)}`);
+      const d = await r.json().catch(() => ({}));
+
+      if (!r.ok || !d.found) {
+        show(`<div class="dd-status missing">
+                <h3>No request found with that code</h3>
+                <p>Check the code for typing mistakes. If it is correct and you still see this, email
+                <a href="mailto:${(window.SITE_CONFIG || {}).supportEmail || 'support@hirealien.com'}">${(window.SITE_CONFIG || {}).supportEmail || 'support@hirealien.com'}</a>
+                and we will handle it by hand.</p>
+              </div>`);
+        return;
+      }
+
+      const done = d.status === 'completed';
+      show(`<div class="dd-status ${done ? 'done' : 'pending'}">
+              <h3>${done ? 'Your data has been deleted' : 'Your request is being processed'}</h3>
+              <p>${escapeHtml(d.message || '')}</p>
+              <p style="margin-top:10px;">Requested: ${d.requestedAt ? new Date(d.requestedAt).toLocaleString() : 'unknown'}
+              ${d.completedAt ? '<br>Completed: ' + new Date(d.completedAt).toLocaleString() : ''}</p>
+            </div>`);
+    } catch (err) {
+      show(`<div class="dd-status missing"><h3>Could not check just now</h3><p>${escapeHtml(err.message || String(err))}</p></div>`);
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  document.getElementById('dd-check').addEventListener('click', check);
+  document.getElementById('dd-code').addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+
+  /* Meta's callback sends people here with the code already in the
+     address, so the answer should be on screen without them doing
+     anything. */
+  const fromUrl = new URLSearchParams(location.search).get('code');
+  if (fromUrl) { document.getElementById('dd-code').value = fromUrl; check(); }
+</script>
+</body>
+</html>

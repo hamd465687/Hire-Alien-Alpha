@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" class="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get your app — Hire Alien</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/aurora.css">
+</head>
+<body>
+<div class="dw-layer dw-atmos" aria-hidden="true"></div>
+<div class="dw-layer dw-horizon" aria-hidden="true"></div>
+<div class="dw-layer dw-dust" aria-hidden="true"></div>
+<div class="dw-layer dw-vignette" aria-hidden="true"></div>
+<nav class="nav">
+  <div class="wrap">
+    <div class="brand-wordmark"><span class="seal"></span>Hire Alien</div>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="guide.html">Setup guide</a>
+      <a href="support.html">Support</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" style="padding:40px 0 72px;">
+  <a href="dashboard.html" class="back-link">&larr; Back to dashboard</a>
+
+  <div class="section-head" style="text-align:left;margin-bottom:30px;">
+    <div class="eyebrow"><span class="nav-dot"></span> GET YOUR APP</div>
+    <h1 id="page-title" style="font-size:1.7rem;margin:0 0 8px;">Set up your AI employee</h1>
+    <p style="margin:0;">Three steps. Everything after this happens inside the app, on your own computer.</p>
+  </div>
+
+  <div id="deploy-error" class="form-error" style="display:none;"></div>
+
+  <div class="dl-step">
+    <div class="dl-num">1</div>
+    <div class="dl-body">
+      <h2>Download the app</h2>
+      <p>This is where your AI employee runs &mdash; on your computer, not ours. Your documents, your AI key and every customer conversation stay there.</p>
+      <div id="download-area"><div class="dl-checking">Checking what&rsquo;s available&hellip;</div></div>
+    </div>
+  </div>
+
+  <div class="dl-step">
+    <div class="dl-num">2</div>
+    <div class="dl-body">
+      <h2>Download your two files</h2>
+      <p>The settings file tells the app which AI employee this is. The contract is your record that it belongs to you.</p>
+      <div class="dl-files">
+        <div class="dl-file">
+          <div class="dl-file-top"><span class="dl-file-icon">&#128196;</span><b>Settings file</b></div>
+          <p>Its name, role and tone. No documents and no AI key &mdash; you enter those in the app.</p>
+          <button class="btn btn-primary btn-sm" id="btn-config">Download settings</button>
+        </div>
+        <div class="dl-file">
+          <div class="dl-file-top"><span class="dl-file-icon">&#128220;</span><b>Ownership contract</b></div>
+          <p>A signed record of who owns this AI employee and where your data stays. Carries a signature so it can be proven genuine.</p>
+          <button class="btn btn-secondary btn-sm" id="btn-contract">Download contract</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dl-step">
+    <div class="dl-num">3</div>
+    <div class="dl-body">
+      <h2>Finish in the app</h2>
+      <p>Open the app, press <b>Add an agent</b> and pick the config.json file, then work through the tabs:</p>
+      <ul class="dl-list">
+        <li><b>Documents</b> &mdash; drag in your menu, price list or opening hours</li>
+        <li><b>Connect AI</b> &mdash; paste your own OpenAI key</li>
+        <li><b>Start</b> &mdash; choose a 4-digit code, and it begins working</li>
+      </ul>
+      <div class="dl-next">
+        <a href="#" class="btn btn-primary btn-sm" id="btn-channels">Connect your channels</a>
+        <a href="#" class="btn btn-secondary btn-sm" id="btn-analytics">View analytics</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/site-config.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* Nothing on this page is any use to somebody who is leaving.
+   requireAuth() only STARTS the move to the login screen; the script
+   below carries on and would fire requests with no sign-in to offer.
+   See the same note, at greater length, in deploy-agent.html. */
+const LEAVING_FOR_LOGIN = !requireAuth();
+
+const agentId = new URLSearchParams(location.search).get('id');
+if (!agentId && !LEAVING_FOR_LOGIN) location.href = 'dashboard.html';
+
+document.getElementById('btn-channels').href = `deploy-agent.html?id=${agentId}`;
+document.getElementById('btn-analytics').href = `analytics.html?id=${agentId}`;
+
+/* Ask what has actually been built before offering it. Linking straight
+   at a filename meant a customer could click Download and land on a
+   browser 404 with no idea why. */
+async function renderDownloads() {
+  const area = document.getElementById('download-area');
+  let status;
+  try {
+    const res = await fetch(`${API_BASE.replace(/\/api\/?$/, '')}/api/downloads/status`);
+    status = await res.json();
+  } catch {
+    area.innerHTML = '<div class="dl-none">Could not check for downloads just now. Try again in a moment.</div>';
+    return;
+  }
+
+  const available = ['windows', 'windowsPortable', 'mac', 'linux'].filter(k => status[k]);
+  const label = { windows: 'Windows', windowsPortable: 'Windows', mac: 'Mac', linux: 'Linux' };
+  const note = { windowsPortable: 'unzip and run' };
+
+  if (!available.length) {
+    area.innerHTML = `
+      <div class="dl-none">
+        <b>The app download is not set up yet.</b>
+        <p>If you own this site: the installer is about 103&nbsp;MB, and GitHub refuses files
+        over 100&nbsp;MB &mdash; so it cannot live in your repository. Upload it as a
+        <b>GitHub Release</b> instead, then put that address into <code>APP_DOWNLOAD_URL</code>
+        in Render. Full steps are in the manual, Part A.</p>
+      </div>`;
+    return;
+  }
+
+  area.innerHTML = `
+    <div class="dl-buttons">
+      ${available.map((k, i) => {
+        const d = status[k];
+        /* An externally hosted file is a full URL. It must NOT get the
+           /downloads/ prefix, and must NOT carry the download
+           attribute — a browser cannot "download" a cross-origin file
+           that way; it silently does nothing, which looks like a dead
+           button. */
+        const href = d.external ? d.file : `/downloads/${d.file}`;
+        const dl = d.external ? '' : ' download';
+        return `<a href="${href}" class="btn ${i === 0 ? 'btn-primary' : 'btn-secondary'} btn-sm"${dl}>
+          Download for ${label[k]}${note[k] ? ' <span class="dl-note-inline">(' + note[k] + ')</span>' : ''}
+          <span class="dl-size">${d.sizeMb} MB</span></a>`;
+      }).join('')}
+    </div>`;
+  /* The block that used to sit here explained Windows SmartScreen —
+     "this is expected", More info, Run anyway, and how to Unblock a
+     zip. Removed at the owner's request. It was the largest thing on
+     the page and it met a new customer with a paragraph about a
+     security warning before they had downloaded anything. The
+     instructions still exist in the manual for anyone who hits it. */
+}
+
+async function download(path, filename, btn) {
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Preparing…';
+  try {
+    const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    if (!res.ok) throw new Error(`Could not prepare that file (${res.status}).`);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    btn.textContent = 'Downloaded';
+  } catch (err) {
+    btn.textContent = 'Failed — try again';
+    const e = document.getElementById('deploy-error');
+    e.textContent = err.message;
+    e.style.display = 'block';
+  }
+  setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 2200);
+}
+
+document.getElementById('btn-config').addEventListener('click', (e) =>
+  download(`/agents/${agentId}/config`, 'config.json', e.currentTarget));
+
+document.getElementById('btn-contract').addEventListener('click', (e) =>
+  download(`/agents/${agentId}/contract`, 'ownership-contract.html', e.currentTarget));
+
+(async function init() {
+  if (LEAVING_FOR_LOGIN) return;
+  try {
+    const { agent } = await api(`/agents/${agentId}`);
+    document.getElementById('page-title').textContent = `Set up ${agent.name}`;
+  } catch { /* the download check will surface any real problem */ }
+  renderDownloads();
+})();
+</script>
+</body>
+</html>
